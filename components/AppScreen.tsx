@@ -2,7 +2,8 @@ import Image from "next/image";
 
 // The hero phone screen (OLG-221, OLG-233). A capture of the live app
 // dashboard at 390 wide on Nov 20, 2026, greeting set to a sample name and
-// the investor headshot removed. The status bar is drawn here, the app
+// the investor headshot removed. The quote on the window card was changed
+// to Stanley Druckenmiller on Nov 29 (OLG-402), set in the same type. The status bar is drawn here, the app
 // header and tab bar stay pinned like the app. The dashboard rests on three
 // composed views (greeting, Clarity Index, Watchlist) and glides between
 // them, so a card is never cut under the header (OLG-251). Reduced motion
@@ -71,7 +72,7 @@ export default function AppScreen({ className }: { className?: string }) {
               src="/hero-dashboard.webp"
               alt="The Ology dashboard, with the day's window, Clarity Index, market mood and watchlist."
               width={780}
-              height={3240}
+              height={3120}
               priority
               unoptimized
               className="block h-auto w-full select-none"

@@ -313,8 +313,8 @@ body {
 /* Hero phone screen (OLG-221, OLG-251). The dashboard rests on three
    composed views and glides between them. Each stop puts a card's top edge
    just under the pinned app header, so nothing is cut mid card. Stops are
-   percentages of the dashboard capture: greeting 0, Clarity Index 34.6,
-   Watchlist 52.2. */
+   percentages of the dashboard capture: greeting 0, Clarity Index 32.08,
+   Watchlist 50.36 (OLG-402, the capture is 3120 tall). */
 @keyframes app-screen-drift {
   0%,
   26% {
@@ -322,11 +322,11 @@ body {
   }
   33%,
   59% {
-    transform: translate3d(0, -34.6%, 0);
+    transform: translate3d(0, -32.08%, 0);
   }
   66%,
   90% {
-    transform: translate3d(0, -52.2%, 0);
+    transform: translate3d(0, -50.36%, 0);
   }
   100% {
     transform: translate3d(0, 0, 0);
