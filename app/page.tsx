@@ -2560,6 +2560,7 @@ export default function Home() {
                   <PhoneFrame className="block lg:hidden shrink-0 w-[38vw] max-w-[180px]">
                     <LazyVideo
                       src="/archetypereel3.mp4"
+                      poster="/archetypereel3-poster.webp"
                       className="h-full w-full object-cover"
                     />
                   </PhoneFrame>
@@ -2974,6 +2975,7 @@ export default function Home() {
                 <PhoneFrame className="hidden lg:block shrink-0 h-[min(620px,calc(100svh-190px))]">
                   <LazyVideo
                     src="/archetypereel3.mp4"
+                    poster="/archetypereel3-poster.webp"
                     className="h-full w-full object-cover"
                   />
                 </PhoneFrame>

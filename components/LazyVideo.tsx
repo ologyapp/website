@@ -32,8 +32,26 @@ export default function LazyVideo({
     return () => io.disconnect();
   }, []);
 
+  // iPhone will not start a video by itself in Low Power Mode, and some
+  // browsers block it until the visitor touches the page (OLG-421). The
+  // poster keeps the frame filled meanwhile, and the first touch, click or
+  // key press anywhere starts the video.
   useEffect(() => {
-    if (active) ref.current?.play().catch(() => {});
+    if (!active) return;
+    const el = ref.current;
+    if (!el) return;
+    const events = ["touchend", "pointerup", "click", "keydown"] as const;
+    const retry = () => {
+      if (el.paused) el.play().catch(() => {});
+    };
+    const stop = () => events.forEach((e) => document.removeEventListener(e, retry));
+    el.addEventListener("playing", stop, { once: true });
+    events.forEach((e) => document.addEventListener(e, retry, { passive: true }));
+    el.play().catch(() => {});
+    return () => {
+      el.removeEventListener("playing", stop);
+      stop();
+    };
   }, [active]);
 
   return (
@@ -42,6 +60,7 @@ export default function LazyVideo({
       muted
       loop
       playsInline
+      autoPlay={active}
       preload="none"
       poster={poster}
       className={className}
