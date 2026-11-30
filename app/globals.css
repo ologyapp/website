@@ -917,3 +917,13 @@ html {
     font-size: 19px;
   }
 }
+
+/* Belt and braces for OLG-422. Safari's own start button and controls are
+   never drawn on the site's silent looping videos. */
+.lazy-video::-webkit-media-controls,
+.lazy-video::-webkit-media-controls-start-playback-button,
+.lazy-video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0;
+}
