@@ -15,6 +15,7 @@ export default function LazyVideo({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -54,16 +55,43 @@ export default function LazyVideo({
     };
   }, [active]);
 
+  // With a poster, the still is its own image and the video stays invisible
+  // until it is actually playing (OLG-422). iPhone draws its own play button
+  // on a video it will not start, as in Low Power Mode. An invisible video
+  // cannot show that button, and no autoplay attribute is set, which is what
+  // asks iPhone to draw it. Starting is done by play() above.
+  if (poster) {
+    return (
+      <div className="relative h-full w-full">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={poster}
+          alt=""
+          className={`absolute inset-0 ${className ?? ""}`}
+          draggable={false}
+        />
+        <video
+          ref={ref}
+          muted
+          loop
+          playsInline
+          preload="none"
+          onPlaying={() => setPlaying(true)}
+          className={`lazy-video absolute inset-0 transition-opacity duration-300 ${playing ? "opacity-100" : "opacity-0"} ${className ?? ""}`}
+          src={active ? src : undefined}
+        />
+      </div>
+    );
+  }
+
   return (
     <video
       ref={ref}
       muted
       loop
       playsInline
-      autoPlay={active}
       preload="none"
-      poster={poster}
-      className={className}
+      className={`lazy-video ${className ?? ""}`}
       src={active ? src : undefined}
     />
   );
