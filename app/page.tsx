@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { SITE_LIVE, LOGIN_URL } from "../lib/site";
+import { LOGIN_URL } from "../lib/site";
 import a1 from "../public/a1.png";
 import a2 from "../public/a2.png";
 import a3 from "../public/a3.png";
@@ -1585,11 +1585,9 @@ export default function Home() {
               </div>
               {/* OLG-425. Member login beside the apply button. */}
               <div className="hero-actions flex flex-wrap items-center justify-center gap-3 md:justify-start md:gap-4">
-                {SITE_LIVE && (
-                  <a href={LOGIN_URL} className="btn-ghost">
-                    Member login
-                  </a>
-                )}
+                                <a href={LOGIN_URL} className="btn-ghost">
+                  Member login
+                </a>
                 <Link href="#perform" className="btn-glass">
                   Apply for beta access
                 </Link>
@@ -1712,11 +1710,9 @@ export default function Home() {
                     </li>
                   ))}
                   <li className="hidden md:flex items-center gap-3">
-                    {SITE_LIVE && (
-                      <a href={LOGIN_URL} className="hidden lg:inline-block whitespace-nowrap font-Satoshi text-[14px] font-medium text-[#F8F7FC]/85 rounded-full border border-white/15 px-4 py-2 hover:text-[#F8F7FC] hover:border-white/30 transition-all duration-300">
-                        Member login
-                      </a>
-                    )}
+                                        <a href={LOGIN_URL} className="hidden lg:inline-block whitespace-nowrap font-Satoshi text-[14px] font-medium text-[#F8F7FC]/85 rounded-full border border-white/15 px-4 py-2 hover:text-[#F8F7FC] hover:border-white/30 transition-all duration-300">
+                      Member login
+                    </a>
                     <a
                       href="#perform"
                       className="font-Satoshi text-[14px] font-medium text-[#F8F7FC] rounded-full border border-white/20 bg-white/5 px-4 py-2 hover:bg-white/10 hover:border-white/30 transition-all duration-300"
@@ -1780,11 +1776,9 @@ export default function Home() {
                         {item?.label}
                       </li>
                     ))}
-                    {SITE_LIVE && (
-                      <li className="text-[#F8F7FC] font-Satoshi">
-                        <a href={LOGIN_URL}>Member login</a>
-                      </li>
-                    )}
+                                        <li className="text-[#F8F7FC] font-Satoshi">
+                      <a href={LOGIN_URL}>Member login</a>
+                    </li>
                     <li
                       onClick={() => setMobileMenuOpen(false)}
                       className="text-[#F8F7FC] font-Satoshi"
@@ -3556,13 +3550,11 @@ export default function Home() {
                     </div>
                   </Link>
                   <div className="flex justify-center items-center gap-10">
-                    {SITE_LIVE && (
-                      <a href={LOGIN_URL}>
-                        <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
-                          Member login
-                        </h5>
-                      </a>
-                    )}
+                                        <a href={LOGIN_URL}>
+                      <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
+                        Member login
+                      </h5>
+                    </a>
                     <Link href="/privacy-policy">
                       <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
                         Privacy
