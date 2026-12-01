@@ -462,6 +462,56 @@ html {
   transform: translateY(-1px);
 }
 
+/* Second button beside .btn-glass (OLG-425). Same shape, no fill. */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(13 18 32 / 0.28);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  color: rgb(248 247 252 / 0.88);
+  font-family: "Satoshi", sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  transition:
+    color 0.4s ease,
+    border-color 0.4s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-ghost:hover {
+  color: var(--ink);
+  border-color: rgb(255 255 255 / 0.34);
+  transform: translateY(-1px);
+}
+
+/* The two hero buttons sit on one line on a phone. */
+@media (max-width: 479px) {
+  .hero-actions .btn-glass,
+  .hero-actions .btn-ghost {
+    padding: 11px 16px;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 379px) {
+  .hero-actions {
+    gap: 8px;
+  }
+  .hero-actions .btn-glass,
+  .hero-actions .btn-ghost {
+    padding: 10px 12px;
+    font-size: 0.875rem;
+  }
+}
+
 /* Nav bar backing. Solid enough that a section passing under it never
    shows through the links. */
 .nav-glass {

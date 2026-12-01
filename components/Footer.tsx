@@ -1,6 +1,6 @@
 import Link from "next/link";
 import React from "react";
-import { SITE_LIVE, BETA_URL } from "@/lib/site";
+import { SITE_LIVE, LOGIN_URL } from "@/lib/site";
 
 function Footer() {
   // OLG-283. The footer sits on the same container as the nav and every
@@ -36,9 +36,9 @@ function Footer() {
         </Link>
         <div className="flex justify-center items-center gap-10">
           {SITE_LIVE && (
-            <a href={BETA_URL}>
+            <a href={LOGIN_URL}>
               <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
-                Sign in
+                Member login
               </h5>
             </a>
           )}
