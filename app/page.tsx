@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { SITE_LIVE, BETA_URL } from "../lib/site";
+import { LOGIN_URL } from "../lib/site";
 import a1 from "../public/a1.png";
 import a2 from "../public/a2.png";
 import a3 from "../public/a3.png";
@@ -1583,18 +1583,15 @@ export default function Home() {
                   so you see the conditions shaping a decision before you act.
                 </p>
               </div>
-              <Link href="#perform" className="btn-glass">
-                Apply for beta access
-              </Link>
-              {/* OLG-233. Nothing under the button until the site goes live. */}
-              {SITE_LIVE && (
-                <p className="-mt-4 font-Satoshi text-[15px] leading-[140%] text-[#F8F7FC]/70">
-                  Already invited?{" "}
-                  <a href={BETA_URL} className="underline underline-offset-4 hover:text-[#F8F7FC]">
-                    Sign in.
-                  </a>
-                </p>
-              )}
+              {/* OLG-425. Member login beside the apply button. */}
+              <div className="hero-actions flex flex-wrap items-center justify-center gap-3 md:justify-start md:gap-4">
+                                <a href={LOGIN_URL} className="btn-ghost">
+                  Member login
+                </a>
+                <Link href="#perform" className="btn-glass">
+                  Apply for beta access
+                </Link>
+              </div>
             </motion.div>
 
             <motion.div
@@ -1712,12 +1709,10 @@ export default function Home() {
                       {item.label}
                     </li>
                   ))}
-                  {SITE_LIVE && (
-                    <li className="font-Satoshi text-[#F8F7FC]/60 hover:text-[#F8F7FC] transition-colors duration-300">
-                      <a href={BETA_URL}>Sign in</a>
-                    </li>
-                  )}
-                  <li className="hidden md:block">
+                  <li className="hidden md:flex items-center gap-3">
+                                        <a href={LOGIN_URL} className="hidden lg:inline-block whitespace-nowrap font-Satoshi text-[14px] font-medium text-[#F8F7FC]/85 rounded-full border border-white/15 px-4 py-2 hover:text-[#F8F7FC] hover:border-white/30 transition-all duration-300">
+                      Member login
+                    </a>
                     <a
                       href="#perform"
                       className="font-Satoshi text-[14px] font-medium text-[#F8F7FC] rounded-full border border-white/20 bg-white/5 px-4 py-2 hover:bg-white/10 hover:border-white/30 transition-all duration-300"
@@ -1781,11 +1776,9 @@ export default function Home() {
                         {item?.label}
                       </li>
                     ))}
-                    {SITE_LIVE && (
-                      <li className="text-[#F8F7FC]/80 font-Satoshi hover:text-[#F8F7FC]">
-                        <a href={BETA_URL}>Sign in</a>
-                      </li>
-                    )}
+                                        <li className="text-[#F8F7FC] font-Satoshi">
+                      <a href={LOGIN_URL}>Member login</a>
+                    </li>
                     <li
                       onClick={() => setMobileMenuOpen(false)}
                       className="text-[#F8F7FC] font-Satoshi"
@@ -3557,13 +3550,11 @@ export default function Home() {
                     </div>
                   </Link>
                   <div className="flex justify-center items-center gap-10">
-                    {SITE_LIVE && (
-                      <a href={BETA_URL}>
-                        <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
-                          Sign in
-                        </h5>
-                      </a>
-                    )}
+                                        <a href={LOGIN_URL}>
+                      <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
+                        Member login
+                      </h5>
+                    </a>
                     <Link href="/privacy-policy">
                       <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
                         Privacy
