@@ -694,6 +694,15 @@ html {
   gap: 10px;
 }
 
+/* OLG-518. On the narrowest phones the card is under 340 wide and two
+   placements no longer fit side by side ("Saturn in Aquarius" was cut at
+   320). One to a row there. */
+@container (max-width: 339px) {
+  .rv-pills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .rv-pill {
   display: flex;
   align-items: center;

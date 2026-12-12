@@ -304,8 +304,7 @@ export default function BaselineForm() {
                 Your baseline is saved.
               </h1>
               <p className="font-Satoshi text-[14px] leading-[1.4] text-[#9BA3B8]">
-                Your invite code arrives by email on the morning of November 30, before the market opens, with a link
-                to create your account.
+                Create your account at beta.ologyapp.com/join. An invite code you were sent still works there.
               </p>
             </div>
 
@@ -433,7 +432,7 @@ export default function BaselineForm() {
                   {sending ? "Sending" : "Send my answers"}
                 </button>
                 <p className="text-center font-Satoshi text-[12px] leading-[1.4] text-[#7A849A]">
-                  Your invite code arrives by email on November 30, before the market opens.
+                  Then create your account at beta.ologyapp.com/join.
                 </p>
               </div>
             </form>

@@ -25,7 +25,7 @@ export default function StructuredData() {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
-      description: "Free beta, by invitation",
+      description: "Free beta, limited seats",
     },
     description:
       "A personal archetype and Trade DNA, a daily timing read, a calendar of the sky beside the market, and a journal for your own record.",

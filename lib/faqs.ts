@@ -1,5 +1,3 @@
-import { SITE_LIVE } from "@/lib/site";
-
 // One list for the page and for search metadata (StructuredData).
 export const faqsList = [
   {
@@ -29,8 +27,8 @@ export const faqsList = [
   {
     id: "faq-5",
     question: "How do I get in?",
-    answer: SITE_LIVE
-      ? "The beta is open by invitation, in small waves. Apply on this page and we write to you when your invitation is ready. If you have an invitation, sign in at beta.ologyapp.com."
-      : "Apply on this page. The beta opens in small waves, a first batch of 25 and then a full wave of 150. We write to you when your invitation is ready.",
+    // OLG-518 (Dec 12). One door. No application and no invitation needed.
+    answer:
+      "Choose Find my trader type on this page and create your account. The beta is free and seats are limited. If it is full, leave your email there and we write when a seat opens. An invite code you were already sent still works. Members sign in at beta.ologyapp.com.",
   },
 ];

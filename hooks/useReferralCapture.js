@@ -17,7 +17,7 @@ export default function useReferralCapture() {
       Cookies.set(COOKIE_NAME, ref, { expires: 30, sameSite: "lax" });
     }
 
-    // Campaign tags, first touch wins, passed to HubSpot with the application.
+    // Campaign tags, first touch wins, carried to the beta on the join link (lib/joinHref.ts).
     const utm = new URLSearchParams();
     for (const key of UTM_KEYS) {
       const value = params.get(key);
