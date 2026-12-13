@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://ologyapp.com"),
   title: "Ology | Timing Intelligence for Modern Markets",
   description:
-    "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Apply for beta access.",
+    "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader type in the free beta.",
   robots: isVercelPreview
     ? {
         index: false,
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ology | Timing Intelligence for Modern Markets",
     description:
-      "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Apply for beta access.",
+      "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader type in the free beta.",
     url: "https://ologyapp.com",
     siteName: "Ology",
     images: [
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ology | Timing Intelligence for Modern Markets",
     description:
-      "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Apply for beta access.",
+      "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader type in the free beta.",
     images: ["/og-image.jpg"],
   },
 };

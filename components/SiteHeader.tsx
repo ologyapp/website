@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { LOGIN_URL } from "@/lib/site";
+import JoinLink from "./JoinLink";
 
 // The nav bar for pages other than the home page (OLG-283). Same container,
 // same pill and same type as the home nav, so the bar sits in the same place
@@ -70,12 +71,7 @@ export default function SiteHeader() {
                                 <a href={LOGIN_URL} className="hidden lg:inline-block whitespace-nowrap font-Satoshi text-[14px] font-medium text-[#F8F7FC]/85 rounded-full border border-white/15 px-4 py-2 hover:text-[#F8F7FC] hover:border-white/30 transition-all duration-300">
                   Member login
                 </a>
-                <Link
-                  href="/#perform"
-                  className="font-Satoshi text-[14px] font-medium text-[#F8F7FC] rounded-full border border-white/20 bg-white/5 px-4 py-2 hover:bg-white/10 hover:border-white/30 transition-all duration-300"
-                >
-                  Apply for beta access
-                </Link>
+                <JoinLink className="font-Satoshi text-[14px] font-medium text-[#F8F7FC] rounded-full border border-white/20 bg-white/5 px-4 py-2 hover:bg-white/10 hover:border-white/30 transition-all duration-300" />
               </li>
             </ul>
           </nav>
@@ -110,9 +106,7 @@ export default function SiteHeader() {
                 <a href={LOGIN_URL}>Member login</a>
               </li>
               <li className="text-[#F8F7FC] font-Satoshi">
-                <Link href="/#perform" onClick={() => setOpen(false)}>
-                  Apply for beta access
-                </Link>
+                <JoinLink onClick={() => setOpen(false)} />
               </li>
             </ul>
           </div>
