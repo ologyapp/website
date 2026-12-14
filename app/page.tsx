@@ -1,8 +1,6 @@
 "use client";
 import Image from "next/image";
-import { LOGIN_URL } from "../lib/site";
 import JoinLink from "../components/JoinLink";
-import SampleArchetype from "../components/SampleArchetype";
 import a1 from "../public/a1.png";
 import a2 from "../public/a2.png";
 import a3 from "../public/a3.png";
@@ -764,11 +762,9 @@ export default function Home() {
                   so you see the conditions shaping a decision before you act.
                 </p>
               </div>
-              {/* OLG-425. Member login beside the one way in. */}
+              {/* OLG-534. One way in. A member who is signed in lands on
+                  their Observatory from the same button. */}
               <div className="hero-actions flex flex-wrap items-center justify-center gap-3 md:justify-start md:gap-4">
-                                <a href={LOGIN_URL} className="btn-ghost">
-                  Member login
-                </a>
                 <JoinLink className="btn-glass" />
               </div>
             </motion.div>
@@ -889,9 +885,6 @@ export default function Home() {
                     </li>
                   ))}
                   <li className="hidden md:flex items-center gap-3">
-                                        <a href={LOGIN_URL} className="hidden lg:inline-block whitespace-nowrap font-Satoshi text-[14px] font-medium text-[#F8F7FC]/85 rounded-full border border-white/15 px-4 py-2 hover:text-[#F8F7FC] hover:border-white/30 transition-all duration-300">
-                      Member login
-                    </a>
                     <JoinLink className="font-Satoshi text-[14px] font-medium text-[#F8F7FC] rounded-full border border-white/20 bg-white/5 px-4 py-2 hover:bg-white/10 hover:border-white/30 transition-all duration-300" />
                   </li>
                 </ul>
@@ -950,9 +943,6 @@ export default function Home() {
                         {item?.label}
                       </li>
                     ))}
-                                        <li className="text-[#F8F7FC] font-Satoshi">
-                      <a href={LOGIN_URL}>Member login</a>
-                    </li>
                     <li
                       onClick={() => setMobileMenuOpen(false)}
                       className="text-[#F8F7FC] font-Satoshi"
@@ -1247,7 +1237,7 @@ export default function Home() {
                 ref={formRef}
                 className="section-y relative z-10 w-full flex flex-col lg:flex-row justify-center lg:justify-between gap-12 lg:gap-16 items-center"
               >
-                {/* DESKTOP, the sample archetype (lg+) */}
+                {/* DESKTOP, the words and the one way in (lg+) */}
                 <motion.div
                   initial={{ opacity: 0, y: 28 }}
                   animate={
@@ -1264,15 +1254,16 @@ export default function Home() {
 
                     <h4 className="t-lead">
                       Ology reads your birth date, time, and place into one of
-                      fifteen archetypes. Here is one.
+                      fifteen archetypes.
                     </h4>
                   </div>
 
-                  {/* OLG-518. A sample archetype and the one way in. */}
-                  <SampleArchetype className="mt-9" />
+                  {/* OLG-534. The one way in sits under the words. The
+                      sample card is gone. */}
+                  <JoinLink className="btn-glass mt-9" />
                 </motion.div>
 
-                {/* MOBILE / TABLET, the sample archetype (< lg) */}
+                {/* MOBILE / TABLET, the words and the one way in (< lg) */}
                 <div
                   className="flex relative lg:hidden z-50! flex-1 w-full min-w-0 flex-col items-center gap-10 z-20"
                 >
@@ -1283,8 +1274,11 @@ export default function Home() {
 
                     <h4 className="t-lead text-center mx-auto max-w-[44rem]">
                       Ology reads your birth date, time, and place into one of fifteen
-                      archetypes. Here is one.
+                      archetypes.
                     </h4>
+
+                    {/* OLG-534. The one way in sits under the words. */}
+                    <JoinLink className="btn-glass mt-3" />
                   </div>
 
                   {/* MOBILE PHONE MOCKUP */}
@@ -1295,10 +1289,6 @@ export default function Home() {
                       className="h-full w-full object-cover"
                     />
                   </PhoneFrame>
-
-                  {/* OLG-518. A sample archetype and the one way in. The site
-                      no longer takes applications or reads an archetype. */}
-                  <SampleArchetype className="max-w-[540px]" />
                 </div>
 
                 {/* DESKTOP PHONE MOCKUP. OLG-254, true frame ratio, sized to fit
@@ -1886,11 +1876,6 @@ export default function Home() {
                     </div>
                   </Link>
                   <div className="flex justify-center items-center gap-10">
-                                        <a href={LOGIN_URL}>
-                      <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
-                        Member login
-                      </h5>
-                    </a>
                     <Link href="/privacy-policy">
                       <h5 className="text-[#F8F7FC] font-Satoshi text-[13px] lg:text-[14px] font-normal leading-normal">
                         Privacy
