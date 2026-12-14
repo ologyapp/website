@@ -1,0 +1,24 @@
+# OLG-528. Dependabot opens a pull request when a dependency has a security
+# fix or a newer release. Nothing merges by itself, each one builds a Vercel preview and
+# waits for Christina like any other pull request. cooldown holds a new
+# release back seven days before it is proposed, security fixes are not
+# held back.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
