@@ -2,7 +2,8 @@
 //   npx tsx scripts/checks/olg-518-one-door.ts
 //
 // Christina, Dec 12. The site no longer takes applications or reads an
-// archetype. It shows one way in, Find my trader type (the sample
+// archetype. It shows one way in, Find my trader archetype (the label
+// was Find my trader type until Dec 14, OLG-535. The sample
 // archetype beside it was removed on Dec 14, OLG-534), which goes to beta.ologyapp.com/join carrying the referral code
 // and campaign tags. Old links keep working.
 //
@@ -33,7 +34,7 @@ const ok = (name: string, pass: boolean, detail: unknown = "") => {
 
 // ---------- one address, one label
 ok("the one door is beta.ologyapp.com/join", JOIN_URL === "https://beta.ologyapp.com/join");
-ok("the one label is Find my trader type", JOIN_LABEL === "Find my trader type");
+ok("the one label is Find my trader archetype", JOIN_LABEL === "Find my trader archetype");
 
 // ---------- the link carries how the visitor came, and nothing else
 const none = () => undefined;
@@ -81,18 +82,20 @@ ok("the baseline form is untouched in what it sends", /1cf0462f-7910-44d1-98d1-f
 // OLG-534 (Christina, Dec 14). The sample archetype card and Member login
 // are gone. Eleven assertions about them are retired here and their
 // replacements are in olg-534-one-button.ts.
-ok("the old anchor still lands on the trader type section", /id="perform"/.test(page) && page.indexOf('id="perform"') < page.indexOf("Find your trader type."));
-ok("every way in on the home page is the one link", (page.match(/<JoinLink /g) ?? []).length === 6 && !/href="#perform"/.test(page));
+// OLG-535 (Christina, Dec 14). The trader type section is removed, so
+// the assertion that its old anchor lands on it is retired. The four
+// links left are the hero, the bar, the phone menu and the closing section.
+ok("every way in on the home page is the one link", (page.match(/<JoinLink /g) ?? []).length === 4 && !/href="#perform"/.test(page));
 const header = bare(read("components/SiteHeader.tsx"));
 ok("and in the header of the other pages", (header.match(/<JoinLink /g) ?? []).length === 2 && !/href="\/#perform"[^>]*>\s*Apply/.test(header));
 ok("referral and campaign capture still runs on the home page", /useReferralCapture\(\);/.test(page));
 
 // ---------- the words
 const faq = faqsList.find((f) => f.question === "How do I get in?")?.answer ?? "";
-ok("How do I get in? names the one way in and no application", /Find my trader type/.test(faq) && /seats are limited/.test(faq) && !/apply|invitation is ready|waves/i.test(faq), faq);
+ok("How do I get in? names the one way in and no application", /Find my trader archetype/.test(faq) && /seats are limited/.test(faq) && !/apply|invitation is ready|waves/i.test(faq), faq);
 const layout = read("app/layout.tsx");
-ok("the search and share descriptions no longer say apply", (layout.match(/Find your trader type in the free beta\./g) ?? []).length === 3 && !/Apply/.test(layout));
-const visible = [JOIN_LABEL, faq, "Find your trader type.", "Ology reads your birth date, time, and place into one of fifteen archetypes."];
+ok("the search and share descriptions no longer say apply", (layout.match(/Find your trader archetype in the free beta\./g) ?? []).length === 3 && !/Apply/.test(layout));
+const visible = [JOIN_LABEL, faq, "Find your trader archetype in the free beta."];
 ok("the new words follow the voice rules", visible.every((w) => !/[—–!]|\bpredict|\bforecast|\bsignal|win rate|price target/i.test(w) && !/OLOGY/.test(w)), visible);
 
 console.log(failed === 0 ? "\nall passed" : `\n${failed} failed`);

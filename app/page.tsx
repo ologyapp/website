@@ -103,8 +103,7 @@ import "swiper/css/scrollbar";
 import FAQAccordion from "../components/FaqAccordion";
 import Link from "next/link";
 import CardCarousel from "../components/CardCarousel";
-import LazyVideo from "../components/LazyVideo";
-import HeroPhone, { PhoneFrame } from "../components/HeroPhone";
+import HeroPhone from "../components/HeroPhone";
 
 // Hero intro, in seconds. The logo holds centered over the image grid, then
 // glides into the nav slot. Each later step waits on the one before it, not
@@ -373,7 +372,7 @@ export default function Home() {
   // section is on screen. The old observer needed half a section in view,
   // so a link could stay lit after its section had left.
   useEffect(() => {
-    const ids = ["align", "perform", "decode", "ask"];
+    const ids = ["align", "decode", "ask"];
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -466,7 +465,6 @@ export default function Home() {
   //pin section to top
 
   const sectionRef = useRef<HTMLDivElement>(null);
-  const formRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const faqsRef = useRef<HTMLDivElement>(null);
 
@@ -476,7 +474,6 @@ export default function Home() {
 
 
   const [showCards, setShowCards] = useState(false);
-  const [showForm, setShowForm] = useState(false);
   const [showLayers, setShowLayers] = useState(false);
   const [showFaqs, setShowFaqs] = useState(false);
 
@@ -489,7 +486,6 @@ export default function Home() {
   useEffect(() => {
     const pairs: [React.RefObject<HTMLDivElement | null>, (v: boolean) => void][] = [
       [sectionRef, setShowCards],
-      [formRef, setShowForm],
       [layerRef, setShowLayers],
       [faqsRef, setShowFaqs],
     ];
@@ -858,7 +854,6 @@ export default function Home() {
                 <ul className="flex items-center gap-8 lg:gap-10 xl:gap-[65px]">
                   {[
                     { label: "Align", id: "align" },
-                    { label: "Perform", id: "perform" },
                     { label: "Decode", id: "decode" },
                     { label: "Ask", id: "ask" },
                   ].map((item) => (
@@ -920,7 +915,6 @@ export default function Home() {
                   <ul className="flex flex-col gap-6 z-50!">
                     {[
                       { label: "Align", id: "align" },
-                      { label: "Perform", id: "perform" },
                       { label: "Decode", id: "decode" },
                       { label: "Ask", id: "ask" },
                     ].map((item) => (
@@ -1228,125 +1222,6 @@ export default function Home() {
               </div>
             </div>
           </SectionReveal>
-
-          {/* COSMIC RHYTHM */}
-          <section className="relative w-full flex justify-center">
-            <div className="relative w-full">
-              <div
-                id="perform"
-                ref={formRef}
-                className="section-y relative z-10 w-full flex flex-col lg:flex-row justify-center lg:justify-between gap-12 lg:gap-16 items-center"
-              >
-                {/* DESKTOP, the words and the one way in (lg+) */}
-                <motion.div
-                  initial={{ opacity: 0, y: 28 }}
-                  animate={
-                    showForm ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }
-                  }
-                  transition={{ duration: 0.9, ease: EASE, delay: 0.08 }}
-                  className="hidden lg:block flex-1 min-w-0 max-w-[540px] z-20"
-                >
-                  <div className="flex flex-col gap-5">
-                    {/* OLG-267. Heading, line and form share one column width. */}
-                    <h2 className="t-h2">
-                      Find your trader type.
-                    </h2>
-
-                    <h4 className="t-lead">
-                      Ology reads your birth date, time, and place into one of
-                      fifteen archetypes.
-                    </h4>
-                  </div>
-
-                  {/* OLG-534. The one way in sits under the words. The
-                      sample card is gone. */}
-                  <JoinLink className="btn-glass mt-9" />
-                </motion.div>
-
-                {/* MOBILE / TABLET, the words and the one way in (< lg) */}
-                <div
-                  className="flex relative lg:hidden z-50! flex-1 w-full min-w-0 flex-col items-center gap-10 z-20"
-                >
-                  <div className="flex flex-col items-center gap-5">
-                    <h3 className="t-h2 text-center">
-                      Find your trader type.
-                    </h3>
-
-                    <h4 className="t-lead text-center mx-auto max-w-[44rem]">
-                      Ology reads your birth date, time, and place into one of fifteen
-                      archetypes.
-                    </h4>
-
-                    {/* OLG-534. The one way in sits under the words. */}
-                    <JoinLink className="btn-glass mt-3" />
-                  </div>
-
-                  {/* MOBILE PHONE MOCKUP */}
-                  <PhoneFrame className="block lg:hidden shrink-0 w-[38vw] max-w-[180px]">
-                    <LazyVideo
-                      src="/archetypereel3.mp4"
-                      poster="/archetypereel3-poster.webp"
-                      className="h-full w-full object-cover"
-                    />
-                  </PhoneFrame>
-                </div>
-
-                {/* DESKTOP PHONE MOCKUP. OLG-254, true frame ratio, sized to fit
-                    the window with the section's heading and form. */}
-                <PhoneFrame className="hidden lg:block shrink-0 h-[min(620px,calc(100svh-190px))]">
-                  <LazyVideo
-                    src="/archetypereel3.mp4"
-                    poster="/archetypereel3-poster.webp"
-                    className="h-full w-full object-cover"
-                  />
-                </PhoneFrame>
-              </div>
-
-              <div className="block lg:hidden absolute top-0 left-1/2 right-1/2 -mx-[50vw] w-screen h-full z-0 pointer-events-none overflow-hidden">
-                {Array.from({ length: BLOCKS }).map((_, block) => (
-                  <div
-                    key={block}
-                    className="absolute left-0 right-0 flex h-full"
-                    style={{ top: `${block * 100}vh` }}
-                  >
-                    {Array.from({ length: LINES }).map((_, i) => {
-                      const isActive = activeLines[i];
-
-                      return (
-                        <div key={i} className="relative flex-1">
-                          <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white/4" />
-
-                          {isActive && (
-                            <motion.div
-                              className="absolute left-1/2 top-0 -translate-x-1/2"
-                              animate={{
-                                y: ["-15vh", "115vh"],
-                                opacity: [0, 1, 0],
-                              }}
-                              transition={{
-                                duration: 10 + (i % 3),
-                                repeat: Infinity,
-                                ease: "linear",
-                                delay: block * 0.8 + i * 0.35,
-                              }}
-                            >
-                              <div
-                                className="absolute left-1/2 -translate-x-1/2 w-px h-20"
-                                style={{
-                                  background:
-                                    "linear-gradient(to top, rgba(255,255,255,0.22), rgba(255,255,255,0.08), transparent)",
-                                }}
-                              />
-                            </motion.div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
 
           <SectionReveal>
             <div className="relative w-full">

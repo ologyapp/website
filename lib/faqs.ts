@@ -29,6 +29,6 @@ export const faqsList = [
     question: "How do I get in?",
     // OLG-518 (Dec 12). One door. No application and no invitation needed.
     answer:
-      "Choose Find my trader type on this page and create your account. The beta is free and seats are limited. If it is full, leave your email there and we write when a seat opens. An invite code you were already sent still works. Members sign in at beta.ologyapp.com.",
+      "Choose Find my trader archetype on this page and create your account. The beta is free and seats are limited. If it is full, leave your email there and we write when a seat opens. Members sign in at beta.ologyapp.com.",
   },
 ];

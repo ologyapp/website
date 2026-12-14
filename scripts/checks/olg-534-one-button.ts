@@ -2,8 +2,10 @@
 //   npx tsx scripts/checks/olg-534-one-button.ts
 //
 // Christina, Dec 14. Three things. The sample archetype card is gone from
-// the trader type section and the one button sits under the words. Member
-// login and Find my trader type landed her on the same page, so there is
+// the trader type section and the one button sits under the words (the
+// section was removed later the same day, OLG-535). Member
+// login and Find my trader type (now Find my trader archetype, OLG-535)
+// landed her on the same page, so there is
 // one button. And the tape carries more cards.
 
 import fs from "node:fs";
@@ -29,7 +31,7 @@ const ok = (name: string, pass: boolean, detail: unknown = "") => {
 
 const src = ["app", "components", "hooks", "lib"].flatMap(walk);
 const all = src.map((f) => bare(read(f))).join("\n");
-const page = bare(read("app/page.tsx"));
+// const page, the home page source, was read here for the section assertions retired below.
 
 // ---------- one button
 for (const [label, re] of [
@@ -46,12 +48,9 @@ const outside = [...all.matchAll(/https:\/\/beta\.ologyapp\.com[^"'`\s]*/g)].map
 ok("the only beta address the site links is the one door", outside.length >= 1 && outside.every((u) => u === "https://beta.ologyapp.com" || u.startsWith("https://beta.ologyapp.com/join")), outside);
 
 // ---------- the trader type section
-const from = page.indexOf('id="perform"');
-const section = page.slice(from, page.indexOf("</section>", from));
-ok("the section keeps its heading and one line of words on both widths", (section.match(/Find your trader type\./g) ?? []).length === 2 && (section.match(/fifteen\s+archetypes\./g) ?? []).length === 2);
-ok("the one button sits under the words, on desktop and phone", (section.match(/<JoinLink className="btn-glass mt-\d+" \/>/g) ?? []).length === 2);
-ok("on both widths the button comes after the words and before the phone", [...section.matchAll(/<JoinLink /g)].every((m) => section.lastIndexOf("archetypes.", m.index) > -1 && section.indexOf("<PhoneFrame", m.index) > -1));
-ok("the phone with the archetype reel stays", (section.match(/archetypereel3\.mp4/g) ?? []).length === 2);
+// OLG-535 (Christina, Dec 14, half an hour on). The section itself is
+// removed. The four assertions about its heading, its button and its
+// phone are retired, and olg-535-archetype.ts holds that it is gone.
 
 // ---------- the tape
 type Card = { title: string; date_start: string; date_end: string; content: string; sky?: boolean; icon: string[] };
