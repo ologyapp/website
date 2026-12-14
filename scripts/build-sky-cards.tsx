@@ -101,6 +101,19 @@ const OVERRIDE: Record<string, string> = {
     "Saturn holds retrograde from July 26 to December 10, its first retrograde spent entirely in Aries in nearly three decades.",
 };
 
+// A retrograde that begins in the file's last year and turns direct in the
+// next one has no Direct row to close it, and its card read as over on the
+// day it began. Until that year's file lands in data/, the turn dates sit
+// here. They come from the Swiss Ephemeris files the app uses, by the same
+// rule as beta-api scripts/ephemeris/events_from_swiss.py (the moment
+// longitude speed is zero), as the market date. The same run reproduced the
+// file's own 2026 station rows to the minute. Keyed by planet and the
+// retrograde's market date.
+const TURNS_DIRECT: Record<string, string> = {
+  "Uranus|2026-09-10": "2027-02-08", // 2027-02-08 12:29 UT
+  "Jupiter|2026-12-12": "2027-04-12", // 2027-04-13 02:11 UT
+};
+
 const rows = fs
   .readdirSync(dataDir)
   .filter((f) => /^sky-events-\d{4}\.csv$/.test(f))
@@ -127,7 +140,7 @@ for (const r of rows) {
     cards.push({
       date: display(date),
       date_start: date,
-      date_end: direct ? etDate(direct.occurs_at_ut) : date,
+      date_end: direct ? etDate(direct.occurs_at_ut) : (TURNS_DIRECT[`${planet}|${date}`] ?? date),
       read: STRUCTURAL.has(planet) ? "Structural Shift" : "Cyclical Read",
       title: `${planet} retrograde in ${sign}.`,
       content: copy,
@@ -181,8 +194,13 @@ for (const r of rows) {
   }
 }
 
-// Past cards never show, so they stay out of the page bundle.
+// OLG-534. A sky card that has passed stays on the tape as record for
+// RECORD_DAYS (components/cardMeta.tsx). Older ones never show, so they
+// stay out of the page bundle. The file keeps a month more than the page
+// shows, so a late rebuild leaves no gap.
+const KEEP_DAYS = 120;
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
-const keep = cards.filter((c) => c.date_end >= today);
+const from = new Date(new Date(today + "T12:00:00Z").getTime() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
+const keep = cards.filter((c) => c.date_end >= from);
 fs.writeFileSync(path.join(root, "lib", "skyCards.json"), JSON.stringify(keep, null, 1) + "\n");
-console.log(`wrote ${keep.length} of ${cards.length} sky cards (date_end on or after ${today})`);
+console.log(`wrote ${keep.length} of ${cards.length} sky cards (date_end on or after ${from})`);

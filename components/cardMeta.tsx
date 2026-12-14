@@ -100,10 +100,16 @@ export function railDotStyle(status: any) {
 }
 
 // Sky cards built from the events file the app reads (scripts/build-sky-cards.tsx).
-// Shows what is in effect today and the next four ahead, so Align never goes stale.
+// Shows what is in effect today and the next six ahead, so Align never goes stale.
+//
+// OLG-534 (Christina, Dec 14, more cards on the tape). A sky card that has
+// passed no longer drops off. It stays as record for RECORD_DAYS, so the
+// tape carries the season just lived beside the older market cards.
+export const RECORD_DAYS = 90;
+export const AHEAD_CARDS = 6;
 type SkyCard = { date_start: string; date_end: string } & Record<string, unknown>;
 
-export function liveSkyCards(now: Date | null, ahead = 4) {
+export function liveSkyCards(now: Date | null, ahead = AHEAD_CARDS, recordDays = RECORD_DAYS) {
   if (!now) return [];
   const cards = skyCards as SkyCard[];
   const active = cards.filter((c) => statusOf(c, now) === "ACTIVE");
@@ -111,7 +117,11 @@ export function liveSkyCards(now: Date | null, ahead = 4) {
     .filter((c) => statusOf(c, now) === "AHEAD")
     .sort((a, b) => a.date_start.localeCompare(b.date_start))
     .slice(0, ahead);
-  return [...active, ...next];
+  const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - recordDays).getTime();
+  const record = cards.filter(
+    (c) => statusOf(c, now) === "RECORD" && new Date(c.date_end + "T23:59:59").getTime() >= since,
+  );
+  return [...record, ...active, ...next];
 }
 
 // Today's date in market time, for useSyncExternalStore. Null on the server,

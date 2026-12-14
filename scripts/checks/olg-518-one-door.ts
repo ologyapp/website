@@ -2,8 +2,8 @@
 //   npx tsx scripts/checks/olg-518-one-door.ts
 //
 // Christina, Dec 12. The site no longer takes applications or reads an
-// archetype. It shows one sample archetype and one way in, Find my trader
-// type, which goes to beta.ologyapp.com/join carrying the referral code
+// archetype. It shows one way in, Find my trader type (the sample
+// archetype beside it was removed on Dec 14, OLG-534), which goes to beta.ologyapp.com/join carrying the referral code
 // and campaign tags. Old links keep working.
 //
 // This reads the source and runs the link builder. The pages are looked
@@ -77,29 +77,22 @@ ok("the home page asks for no name, email or birth data", !/<input|<form|type="e
 ok("the home page keeps nothing in the browser about a reading", !/localStorage|sessionStorage/.test(page));
 ok("the baseline form is untouched in what it sends", /1cf0462f-7910-44d1-98d1-f06789f65c27/.test(read("components/baseline/BaselineForm.tsx")));
 
-// ---------- the sample and the one way in
-const sample = read("components/SampleArchetype.tsx");
-ok("the sample is labeled as a sample", />Sample archetype</.test(sample));
-ok("the sample carries the one way in", /<JoinLink className="btn-glass" \/>/.test(bare(sample)));
-const synopsis = JSON.parse(read("components/synopsis.json")) as Record<string, { Tagline: string; Pills: string[] }>;
-const name = sample.match(/archetype: "([^"]+)"/)?.[1] ?? "";
-const tag = sample.match(/tagline: "([^"]+)"/)?.[1] ?? "";
-ok("the sample's name, line and conditions match the card file the reveal reads", Boolean(synopsis[name]) && synopsis[name]!.Tagline === tag && synopsis[name]!.Pills.every((p) => sample.includes(`"${p}"`)), { name, tag });
-for (const suffix of [".mp4", "Card.jpg"]) ok(`the sample's ${suffix} file is in public`, fs.existsSync(path.join(root, "public", name.replace(/\s+/g, "") + suffix)));
-ok("the sample sits where the application sat, on desktop and phone", (page.match(/<SampleArchetype /g) ?? []).length === 2);
-ok("the old anchor still lands on it", /id="perform"/.test(page) && page.indexOf('id="perform"') < page.indexOf("<SampleArchetype "));
-ok("every way in on the home page is the one link", (page.match(/<JoinLink /g) ?? []).length === 4 && !/href="#perform"/.test(page));
+// ---------- the one way in
+// OLG-534 (Christina, Dec 14). The sample archetype card and Member login
+// are gone. Eleven assertions about them are retired here and their
+// replacements are in olg-534-one-button.ts.
+ok("the old anchor still lands on the trader type section", /id="perform"/.test(page) && page.indexOf('id="perform"') < page.indexOf("Find your trader type."));
+ok("every way in on the home page is the one link", (page.match(/<JoinLink /g) ?? []).length === 6 && !/href="#perform"/.test(page));
 const header = bare(read("components/SiteHeader.tsx"));
 ok("and in the header of the other pages", (header.match(/<JoinLink /g) ?? []).length === 2 && !/href="\/#perform"[^>]*>\s*Apply/.test(header));
 ok("referral and campaign capture still runs on the home page", /useReferralCapture\(\);/.test(page));
-ok("Member login is still there", /href=\{LOGIN_URL\}/.test(page) && /href=\{LOGIN_URL\}/.test(header));
 
 // ---------- the words
 const faq = faqsList.find((f) => f.question === "How do I get in?")?.answer ?? "";
 ok("How do I get in? names the one way in and no application", /Find my trader type/.test(faq) && /seats are limited/.test(faq) && !/apply|invitation is ready|waves/i.test(faq), faq);
 const layout = read("app/layout.tsx");
 ok("the search and share descriptions no longer say apply", (layout.match(/Find your trader type in the free beta\./g) ?? []).length === 3 && !/Apply/.test(layout));
-const visible = [JOIN_LABEL, faq, ">Sample archetype<", "One of fifteen. Yours is read from your birth date, time, and place.", "Find your trader type.", "Ology reads your birth date, time, and place into one of fifteen archetypes. Here is one."];
+const visible = [JOIN_LABEL, faq, "Find your trader type.", "Ology reads your birth date, time, and place into one of fifteen archetypes."];
 ok("the new words follow the voice rules", visible.every((w) => !/[—–!]|\bpredict|\bforecast|\bsignal|win rate|price target/i.test(w) && !/OLOGY/.test(w)), visible);
 
 console.log(failed === 0 ? "\nall passed" : `\n${failed} failed`);
