@@ -9,7 +9,6 @@ import JoinLink from "./JoinLink";
 // and at the same size on every page. Links go to the home page sections.
 const ITEMS = [
   { label: "Align", id: "align" },
-  { label: "Perform", id: "perform" },
   { label: "Decode", id: "decode" },
   { label: "Ask", id: "ask" },
 ];

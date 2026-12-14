@@ -13,4 +13,6 @@ export const BETA_URL = "https://beta.ologyapp.com";
 // this button landed a signed in member on the same page, so there is one
 // button. A member who is signed out taps Sign in on the page it opens.
 export const JOIN_URL = `${BETA_URL}/join`;
-export const JOIN_LABEL = "Find my trader type";
+// OLG-535 (Christina, Dec 14). Archetype, never type, in every place the
+// button or its words appear.
+export const JOIN_LABEL = "Find my trader archetype";
