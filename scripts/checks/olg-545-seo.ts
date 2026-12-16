@@ -13,6 +13,7 @@ import { SITE_URL, JOIN_URL } from "../../lib/site";
 import { PUBLIC_PAGES } from "../../lib/publicPages";
 import { firstTouchFromReferrer } from "../../lib/firstTouch";
 import { joinHref } from "../../lib/joinHref";
+import { faqsList } from "../../lib/faqs";
 import sitemap from "../../app/sitemap";
 import robots from "../../app/robots";
 
@@ -71,6 +72,18 @@ const sd = read("components/StructuredData.tsx");
 ok("one linked graph, company, site and product, each with an @id", /"@graph"/.test(sd) && ["#organization", "#website", "#software"].every((id) => sd.includes(id)));
 ok("the questions are marked up on the home page only", !/FAQPage/.test(sd) && /FAQPage/.test(read("components/FaqStructuredData.tsx")) && /<FaqStructuredData \/>/.test(page) && !/FaqStructuredData/.test(layout));
 ok("no rating or review is claimed", !/aggregateRating|reviewCount|ratingValue/.test(sd));
+
+// ---------- financial astrology named as the field (ruled Dec 16)
+const desc = layout.match(/Ology is a behavioral timing engine for markets, built on financial astrology\./g) ?? [];
+ok("search and both share descriptions name financial astrology as the field", desc.length === 3);
+ok("the old description is gone", !/timing engine for markets\. It reads your Trade DNA/.test(layout));
+ok("structured data names it too", /built on financial astrology/.test(sd) && /knowsAbout/.test(sd));
+const fa = faqsList.find((f) => f.id === "faq-0");
+ok("one question names financial astrology and keeps Ology the engine", !!fa && /financial astrology/i.test(fa.question) && /behavioral timing engine/.test(fa.answer));
+const allCopy = desc.join(" ") + JSON.stringify(faqsList);
+ok("Ology is never called an astrology app", !/astrology (app|platform|tool)\b/i.test(allCopy));
+ok("no banned word or em dash in the new copy", !/predictive|forecast|win rate|price target|\bsignal|\u2014/i.test(allCopy));
+ok("no colon in the new answer", !/:/.test(fa?.answer ?? ":"));
 
 // ---------- where a visitor came from
 const t = firstTouchFromReferrer;

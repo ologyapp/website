@@ -28,7 +28,8 @@ export default function StructuredData() {
           "https://www.linkedin.com/company/ologyapp",
         ],
         description:
-          "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record.",
+          "Ology is a behavioral timing engine for markets, built on financial astrology. It reads your Trade DNA against the current sky, market context, and your own record.",
+        knowsAbout: ["Financial astrology", "Trading psychology", "Behavioral finance", "Market timing"],
       },
       {
         "@type": "WebSite",

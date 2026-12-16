@@ -19,11 +19,13 @@ const geistMono = Geist_Mono({
 const isVercelPreview =
   process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
 
+// OLG-545 (Christina, Dec 16). Financial astrology is named as the field
+// Ology works in, never as the product. Ology stays a behavioral timing engine.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Ology | Timing Intelligence for Modern Markets",
   description:
-    "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
+    "Ology is a behavioral timing engine for markets, built on financial astrology. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
   robots: isVercelPreview
     ? {
         index: false,
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ology | Timing Intelligence for Modern Markets",
     description:
-      "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
+      "Ology is a behavioral timing engine for markets, built on financial astrology. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
     url: SITE_URL,
     siteName: "Ology",
     images: [
@@ -63,7 +65,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ology | Timing Intelligence for Modern Markets",
     description:
-      "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
+      "Ology is a behavioral timing engine for markets, built on financial astrology. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
     images: ["/og-image.jpg"],
   },
 };
