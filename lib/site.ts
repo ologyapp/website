@@ -4,6 +4,12 @@
 // that answer one wording, and nothing reads it now.
 export const SITE_LIVE = process.env.NEXT_PUBLIC_SITE_STATE !== "prelaunch";
 
+// OLG-545. The one public address of this site. Vercel serves the site on
+// www and sends the bare domain there (308), so every address the site
+// tells a search engine about uses www. A canonical or sitemap on the bare
+// domain points at an address that only redirects.
+export const SITE_URL = "https://www.ologyapp.com";
+
 export const BETA_URL = "https://beta.ologyapp.com";
 // OLG-518 (Christina, Dec 12). One door. Every button on the site that
 // brings someone in goes to this one address, with this one label. The

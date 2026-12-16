@@ -97,9 +97,9 @@ function CardCarousel({ items }: { items: any[] }) {
 "
                   >
                     <div className="w-full flex justify-between items-center ">
-                      <h3 className="text-[#F8F7FC] font-Satoshi text-[12.638px] font-bold leading-[120%] tracking-[2.148px] uppercase">
+                      <p className="text-[#F8F7FC] font-Satoshi text-[12.638px] font-bold leading-[120%] tracking-[2.148px] uppercase">
                         {data.date}
-                      </h3>
+                      </p>
 
                       <div className="flex justify-start items-center gap-[12.55px]">
                         <div
@@ -119,9 +119,9 @@ function CardCarousel({ items }: { items: any[] }) {
                     </div>
 
                     <div className="gap-[31.38px] flex flex-col mt-6 md:mt-3">
-                      <h2 className="text-[#F8F7FC] font-Recoleta text-[20.124px] font-normal leading-[130%]">
+                      <h3 className="text-[#F8F7FC] font-Recoleta text-[20.124px] font-normal leading-[130%]">
                         {data.title}
-                      </h2>
+                      </h3>
 
                       <p className="text-[#F8F7FC] font-Satoshi text-[15.093px] font-normal leading-[150%] -mt-4">
                         {data.content}
