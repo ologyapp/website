@@ -37,6 +37,7 @@ import e5 from "../public/e5.png";
 import e6 from "../public/e6.png";
 import iphone from "../public/iphoneMockup.svg";
 import useReferralCapture from "../hooks/useReferralCapture";
+import FaqStructuredData from "../components/FaqStructuredData";
 
 import {
   cyclesCards,
@@ -536,6 +537,7 @@ export default function Home() {
       {/* HERO SECTION. OLG-237, at least one screen tall and taller when
           the copy needs it, so the button never falls outside on short
           screens (a 768 tall laptop, a small phone). */}
+      <FaqStructuredData />
       <section
         ref={heroRef}
         className="relative min-h-svh h-auto w-full! flex flex-col items-center! pb-10 box-border z-40!"
@@ -1018,9 +1020,9 @@ export default function Home() {
                       "
                         >
                           <div className="w-full flex justify-between items-center ">
-                            <h3 className="text-[#8B8996] font-Satoshi text-[12.638px] font-bold leading-[120%] tracking-[2.148px] uppercase">
+                            <p className="text-[#8B8996] font-Satoshi text-[12.638px] font-bold leading-[120%] tracking-[2.148px] uppercase">
                               {data.date}
-                            </h3>
+                            </p>
 
                             <div className="flex justify-start items-center gap-[8px]">
                               <div
@@ -1040,9 +1042,9 @@ export default function Home() {
                           </div>
 
                           <div className="gap-[31.38px] flex flex-col mt-6 md:mt-3">
-                            <h2 className="text-[#F8F7FC] font-Recoleta text-[18px] font-normal leading-[130%]">
+                            <h3 className="text-[#F8F7FC] font-Recoleta text-[18px] font-normal leading-[130%]">
                               {data.title}
-                            </h2>
+                            </h3>
 
                             <p className="text-[#F8F7FC] font-Satoshi text-[15px] font-normal leading-[150%] text-[#F8F7FC]/80 -mt-4">
                               {data.content}

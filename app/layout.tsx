@@ -4,6 +4,7 @@ import "./globals.css";
 import StructuredData from "@/components/StructuredData";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import MotionPrefs from "@/components/MotionPrefs";
+import { SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,7 +20,7 @@ const isVercelPreview =
   process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ologyapp.com"),
+  metadataBase: new URL(SITE_URL),
   title: "Ology | Timing Intelligence for Modern Markets",
   description:
     "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
@@ -33,6 +34,10 @@ export const metadata: Metadata = {
         follow: true,
       },
 
+  // OLG-545. This canonical is the home page's. Every other page under
+  // app/ must name its own, or it inherits this one and tells search
+  // engines it is a copy of the home page (Privacy and Terms did until
+  // Dec 16). scripts/checks/olg-545-seo.ts fails when a page forgets.
   alternates: {
     canonical: "/",
   },
@@ -41,7 +46,7 @@ export const metadata: Metadata = {
     title: "Ology | Timing Intelligence for Modern Markets",
     description:
       "Ology is a behavioral timing engine for markets. It reads your Trade DNA against the current sky, market context, and your own record. Find your trader archetype in the free beta.",
-    url: "https://ologyapp.com",
+    url: SITE_URL,
     siteName: "Ology",
     images: [
       {
