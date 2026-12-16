@@ -1,6 +1,14 @@
 // One list for the page and for search metadata (StructuredData).
 export const faqsList = [
   {
+    // OLG-545 (Christina, Dec 16). Names the field plainly, for readers and
+    // for search. Ology is the engine, financial astrology is the field.
+    id: "faq-0",
+    question: "Where does financial astrology fit in Ology?",
+    answer:
+      "Financial astrology reads the sky beside markets and money. Ology is a behavioral timing engine built on that field. It reads your birth chart to describe how you tend to decide under pressure, then sets the current sky beside market context and your own record. You need no astrology knowledge to use it.",
+  },
+  {
     id: "faq-1",
     question: "What is a timing profile?",
     answer:
