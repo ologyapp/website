@@ -1,42 +1,48 @@
-// One list for the page and for search metadata (StructuredData).
-export const faqsList = [
+// One list for the page and for search metadata (FaqStructuredData).
+//
+// OLG-545 (Dec 17). The six questions of the v2 home page. The first
+// answer opens with the ruled sentence, Ology is a behavioral timing engine
+// for markets, built on financial astrology. `link` marks the words of an
+// answer that the page turns into a link. The search metadata carries the
+// plain sentence.
+export type Faq = { id: string; question: string; answer: string; link?: { text: string; href: string } };
+
+export const faqsList: Faq[] = [
   {
-    // OLG-545 (Christina, Dec 16). Names the field plainly, for readers and
-    // for search. Ology is the engine, financial astrology is the field.
     id: "faq-0",
-    question: "Where does financial astrology fit in Ology?",
+    question: "What is Ology?",
     answer:
-      "Financial astrology reads the sky beside markets and money. Ology is a behavioral timing engine built on that field. It reads your birth chart to describe how you tend to decide under pressure, then sets the current sky beside market context and your own record. You need no astrology knowledge to use it.",
+      "Ology is a behavioral timing engine for markets, built on financial astrology. It brings your birth chart, the day’s planetary positions, market context and your own trading journal together so you can look for patterns in your decisions.",
   },
   {
     id: "faq-1",
-    question: "What is a timing profile?",
+    question: "What do I need for my reading?",
     answer:
-      "It starts with your archetype, one of fifteen, read from your birth chart. Your Trade DNA then describes how you tend to handle risk, pressure, conviction, discipline, and time horizon. Ology reads the market through that profile.",
+      "Your birth date and birthplace. Add your birth time if you know it, or select unknown. You can read your archetype without any background in astrology.",
   },
   {
     id: "faq-2",
-    question: "Does Ology tell me what to buy or sell?",
+    question: "How are my archetype and Trade DNA different?",
     answer:
-      "No. Ology makes no price calls and names no trades. It describes the timing climate, the market context, and your own record, and leaves every decision with you.",
+      "Your archetype describes your overall approach to trading. Trade DNA looks more closely at Risk, Pressure, Conviction, Discipline and Horizon. Two people who share an archetype can respond very differently to pressure.",
   },
   {
     id: "faq-3",
-    question: "Is Ology financial advice?",
+    question: "Who can join the beta?",
+    // OLG-518 (Dec 12). One door. No application and no invitation needed.
     answer:
-      "No. Ology Intelligence, Inc. is not an investment adviser, and nothing in Ology is financial advice.",
+      "The beta is free for people 18 and older in the United States. Choose Find my trader archetype to create an account. Returning members can sign in on the same page.",
   },
   {
     id: "faq-4",
-    question: "What do I need to get my profile?",
-    answer:
-      "Your birth date, time, and place. If you don't know your birth time, choose unknown and Ology still reads your archetype. Birth data is handled as sensitive personal information under our Privacy Policy.",
+    question: "Does Ology tell me what to trade?",
+    answer: "No. Your reading is for reflection and education. You decide what to trade and whether to act.",
   },
   {
     id: "faq-5",
-    question: "How do I get in?",
-    // OLG-518 (Dec 12). One door. No application and no invitation needed.
+    question: "How does Ology handle my birth details?",
     answer:
-      "Choose Find my trader archetype on this page and create your account. The beta is free and seats are limited. If it is full, leave your email there and we write when a seat opens. Members sign in at beta.ologyapp.com.",
+      "Ology treats birth details as sensitive personal information. The privacy policy explains what Ology collects and how it’s used.",
+    link: { text: "privacy policy", href: "/privacy-policy" },
   },
 ];

@@ -7,7 +7,7 @@ function Footer() {
   return (
     <footer className="site-container relative bottom-10 z-50! flex flex-col items-center gap-[30px] pt-[28px] pb-[10px]">
       <div className="w-full flex flex-col gap-4 items-center xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-8">
-        <Link href="/#hero" className="xl:justify-self-start">
+        <Link href="/" className="xl:justify-self-start">
           <div className="flex justify-start items-center gap-5">
             <div className="hidden lg:block">
               <svg

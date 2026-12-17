@@ -16,7 +16,9 @@ export type PublicPage = {
 };
 
 export const PUBLIC_PAGES: PublicPage[] = [
-  { path: "/", lastModified: "2026-12-16", changeFrequency: "weekly", priority: 1 },
+  { path: "/", lastModified: "2026-12-17", changeFrequency: "weekly", priority: 1 },
+  // OLG-545 (Dec 17). The first public guide.
+  { path: "/financial-astrology", lastModified: "2026-12-17", changeFrequency: "monthly", priority: 0.8 },
   { path: "/privacy-policy", lastModified: "2026-11-28", changeFrequency: "monthly", priority: 0.3 },
   { path: "/Terms-of-service", lastModified: "2026-11-28", changeFrequency: "monthly", priority: 0.3 },
 ];

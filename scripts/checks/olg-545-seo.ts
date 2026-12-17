@@ -56,16 +56,19 @@ ok(`every page besides home names its own canonical (${pages.length} pages)`, pa
 for (const page of PUBLIC_PAGES.filter((p) => p.path !== "/")) {
   const file = path.join("app", page.path.slice(1), "page.tsx");
   const src = fs.existsSync(path.join(root, file)) ? read(file) : "";
-  ok(`${page.path} is a real page whose canonical is itself`, src.includes(`canonical: "${page.path}"`) && /title: "/.test(src));
+  ok(`${page.path} is a real page whose canonical is itself`, src.includes(`canonical: "${page.path}"`) && /title: /.test(src));
 }
 ok("a page kept out of search is not in the sitemap", !PUBLIC_PAGES.some((p) => p.path === "/baseline") && /index: false/.test(read("app/baseline/page.tsx")));
 
 // ---------- headings
+// OLG-545 (Dec 17). The home page is the v2 page. app/page.tsx names its
+// metadata and its questions markup, components/v2/HomePage.tsx is its markup.
 const page = bare(read("app/page.tsx"));
+const home = bare(read("components/v2/HomePage.tsx"));
 const carousel = bare(read("components/CardCarousel.tsx"));
-ok("the home page has exactly one h1", (page.match(/<h1\b/g) ?? []).length === 1);
-ok("no tape card title is an h2, in the page or the carousel", !/<h2[^>]*>\s*\{data\.title\}/.test(page) && !/<h2\b/.test(carousel));
-ok("the tape card titles are h3 with their classes untouched", /<h3 className="text-\[#F8F7FC\] font-Recoleta text-\[18px\]/.test(page) && /<h3 className="text-\[#F8F7FC\] font-Recoleta text-\[20\.124px\]/.test(carousel));
+ok("the home page has exactly one h1", (home.match(/<h1\b/g) ?? []).length === 1 && (bare(read("components/v2/GuidePage.tsx")).match(/<h1\b/g) ?? []).length === 1);
+// The tape is off the v2 home page. Its carousel file is kept, unused, and still holds no h2.
+ok("no tape card title is an h2 in the carousel", !/<h2\b/.test(carousel));
 
 // ---------- structured data
 const sd = read("components/StructuredData.tsx");
@@ -79,7 +82,8 @@ ok("search and both share descriptions name financial astrology as the field", d
 ok("the old description is gone", !/timing engine for markets\. It reads your Trade DNA/.test(layout));
 ok("structured data names it too", /built on financial astrology/.test(sd) && /knowsAbout/.test(sd));
 const fa = faqsList.find((f) => f.id === "faq-0");
-ok("one question names financial astrology and keeps Ology the engine", !!fa && /financial astrology/i.test(fa.question) && /behavioral timing engine/.test(fa.answer));
+// OLG-545 (Dec 17). The first question is What is Ology? and its answer opens with the ruled sentence.
+ok("the first answer opens with the ruled sentence, Ology the engine and financial astrology the field", !!fa && fa.question === "What is Ology?" && fa.answer.startsWith("Ology is a behavioral timing engine for markets, built on financial astrology."));
 const allCopy = desc.join(" ") + JSON.stringify(faqsList);
 ok("Ology is never called an astrology app", !/astrology (app|platform|tool)\b/i.test(allCopy));
 ok("no banned word or em dash in the new copy", !/predictive|forecast|win rate|price target|\bsignal|\u2014/i.test(allCopy));

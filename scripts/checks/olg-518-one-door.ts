@@ -59,7 +59,9 @@ ok("the link is a plain link that works before any script runs", /useState\(JOIN
 // ---------- the application and the generator are gone
 const src = ["app", "components", "hooks", "lib"].flatMap(walk).filter((f) => !f.startsWith("components/baseline/"));
 const all = src.map((f) => bare(read(f))).join("\n");
-const page = bare(read("app/page.tsx"));
+// OLG-545 (Dec 17). The home page is the v2 page. Its markup is in
+// components/v2/HomePage.tsx and app/page.tsx names its metadata.
+const page = bare(read("components/v2/HomePage.tsx")) + bare(read("app/page.tsx"));
 for (const [label, re] of [
   ["the waitlist route", /\/api\/waitlist/],
   ["the chart route", /\/astro\b/],
@@ -85,14 +87,21 @@ ok("the baseline form is untouched in what it sends", /1cf0462f-7910-44d1-98d1-f
 // OLG-535 (Christina, Dec 14). The trader type section is removed, so
 // the assertion that its old anchor lands on it is retired. The four
 // links left are the hero, the bar, the phone menu and the closing section.
-ok("every way in on the home page is the one link", (page.match(/<JoinLink /g) ?? []).length === 4 && !/href="#perform"/.test(page));
+// OLG-545 (Dec 17). Eight places on the v2 home page, the bar, the hero, the
+// library twice (desktop and phone), the close, and the three dialogs. Each
+// is JoinCta, which is JoinLink with a press count and nothing else.
+const cta = bare(read("components/v2/JoinCta.tsx"));
+ok("every way in on the home page is the one link", (page.match(/<JoinCta /g) ?? []).length === 8 && /<JoinLink\b/.test(cta) && !/href=|joinHref|utm_/.test(cta) && !/href="#perform"/.test(page));
 const header = bare(read("components/SiteHeader.tsx"));
 ok("and in the header of the other pages", (header.match(/<JoinLink /g) ?? []).length === 2 && !/href="\/#perform"[^>]*>\s*Apply/.test(header));
-ok("referral and campaign capture still runs on the home page", /useReferralCapture\(\);/.test(page));
+// OLG-545 (Dec 17). The capture runs on the guide as well, so a visitor who
+// lands there from a search or an AI answer keeps that source.
+ok("referral and campaign capture still runs on the home page, and on the guide", /useReferralCapture\(\);/.test(read("components/v2/Enhance.tsx")) && /<Enhance \/>/.test(read("app/page.tsx")) && /<Enhance \/>/.test(read("app/financial-astrology/page.tsx")));
 
 // ---------- the words
-const faq = faqsList.find((f) => f.question === "How do I get in?")?.answer ?? "";
-ok("How do I get in? names the one way in and no application", /Find my trader archetype/.test(faq) && /seats are limited/.test(faq) && !/apply|invitation is ready|waves/i.test(faq), faq);
+// OLG-545 (Dec 17). The v2 page asks it as Who can join the beta?
+const faq = faqsList.find((f) => f.question === "Who can join the beta?")?.answer ?? "";
+ok("Who can join the beta? names the one way in and no application", /Find my trader archetype/.test(faq) && /free for people 18 and older in the United States/.test(faq) && !/apply|invitation is ready|waves/i.test(faq), faq);
 const layout = read("app/layout.tsx");
 ok("the search and share descriptions no longer say apply", (layout.match(/Find your trader archetype in the free beta\./g) ?? []).length === 3 && !/Apply/.test(layout));
 const visible = [JOIN_LABEL, faq, "Find your trader archetype in the free beta."];

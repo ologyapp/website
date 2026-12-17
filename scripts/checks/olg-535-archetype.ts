@@ -27,7 +27,8 @@ const ok = (name: string, pass: boolean, detail: unknown = "") => {
 
 const files = ["app", "components", "hooks", "lib"].flatMap(walk);
 const all = files.map((f) => bare(read(f))).join("\n");
-const page = bare(read("app/page.tsx"));
+// OLG-545 (Dec 17). The home page is the v2 page (components/v2/HomePage.tsx).
+const page = bare(read("components/v2/HomePage.tsx"));
 const header = bare(read("components/SiteHeader.tsx"));
 
 // ---------- archetype, never type
@@ -38,11 +39,11 @@ ok("the one button reads Find my trader archetype", JOIN_LABEL === "Find my trad
 ok("the button's words are written in one place only", (all.match(/Find my trader archetype/g) ?? []).length === 2 && /export const JOIN_LABEL = "Find my trader archetype"/.test(read("lib/site.ts")));
 const layout = read("app/layout.tsx");
 ok("the search and both share descriptions say archetype", (layout.match(/Find your trader archetype in the free beta\./g) ?? []).length === 3);
-const faq = faqsList.find((f) => f.question === "How do I get in?")?.answer ?? "";
-ok("How do I get in? names the button by its new words", /^Choose Find my trader archetype on this page/.test(faq));
+const faq = faqsList.find((f) => f.question === "Who can join the beta?")?.answer ?? "";
+ok("Who can join the beta? names the button by its words", /Choose Find my trader archetype to create an account\./.test(faq));
 // Found on the way. The Dec 13 ruling took the invite code off every surface.
 ok("no answer on the site mentions an invite code", faqsList.every((f) => !/invite|code you were/i.test(f.question + f.answer)), faq);
-ok("the answer still tells a member where to sign in, now that Member login is gone", /Members sign in at beta\.ologyapp\.com\./.test(faq));
+ok("the answer still tells a member where to sign in", /Returning members can sign in on the same page\./.test(faq));
 
 // ---------- the section is removed
 for (const [label, re] of [
@@ -57,13 +58,15 @@ for (const [label, re] of [
   ok(`sweep, ${label} appears 0 times on the home page and the header`, n === 0, n);
 }
 ok("the reel and its player are out of the site", !fs.existsSync(path.join(root, "components/LazyVideo.tsx")) && !fs.existsSync(path.join(root, "public/archetypereel3.mp4")) && !fs.existsSync(path.join(root, "public/archetypereel3-poster.webp")));
-const menus = [...(page + header).matchAll(/\{ label: "(\w+)", id: "(\w+)" \}/g)].map((m) => `${m[1]}:${m[2]}`);
-ok("all three menus list Align, Decode, Ask and nothing else", menus.join() === Array(3).fill("Align:align,Decode:decode,Ask:ask").join(), menus);
-ok("the lit menu link follows the same three sections", /const ids = \["align", "decode", "ask"\];/.test(page));
-const order = ["align", "decode", "ask"].map((id) => page.indexOf(`id="${id}"`));
-ok("the three sections are still on the page, in order", order.every((i) => i > -1) && order[0] < order[1] && order[1] < order[2]);
-ok("every menu link still has a section to land on", menus.every((m) => page.includes(`id="${m.split(":")[1]}"`)));
-ok("four ways in on the home page, two in the header of the other pages", (page.match(/<JoinLink /g) ?? []).length === 4 && (header.match(/<JoinLink /g) ?? []).length === 2);
+// OLG-545 (Dec 17). Align, Decode and Ask were the sections of the old home
+// page. Five assertions about them are retired. The v2 menu is asserted in
+// their place, and the header of Privacy and Terms follows it.
+const inPage = [...page.matchAll(/<a href="#(\w+)"/g)].map((m) => m[1]);
+ok("the home menu lists Inside Ology, Archetypes, Investor library, Financial astrology and FAQ", ["inside", "archetypes", "library", "faq"].every((id) => inPage.includes(id)) && /<Link href="\/financial-astrology">Financial astrology<\/Link>/.test(page));
+ok("every in-page menu link has a section or a dialog to land on", [...new Set(inPage)].every((id) => page.includes(`id="${id}"`)), inPage);
+const menus = [...header.matchAll(/\{ label: "([\w ]+)", id: "(\w+)" \}/g)].map((m) => m[2]);
+ok("the header of Privacy and Terms links only to sections the home page has", menus.length === 3 && menus.every((id) => page.includes(`id="${id}"`)), menus);
+ok("eight ways in on the home page, two in the header of the other pages", (page.match(/<JoinCta /g) ?? []).length === 8 && (header.match(/<JoinLink /g) ?? []).length === 2);
 
 console.log(failed === 0 ? "\nall passed" : `\n${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
