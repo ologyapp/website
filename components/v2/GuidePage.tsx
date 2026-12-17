@@ -25,7 +25,9 @@ function PlateFigure({ plate, index }: { plate: Plate; index: number }) {
     height: plate.h,
     alt: plate.alt,
     sizes: "(max-width: 790px) 92vw, 42vw",
-    quality: 90,
+    // The page shows the plate. The viewer opens the full file for detail,
+    // so the page copy can be lighter: about half the bytes of quality 90.
+    quality: 75,
     loading: index === 0 ? "eager" : "lazy",
     fetchPriority: index === 0 ? "high" : "auto",
   });

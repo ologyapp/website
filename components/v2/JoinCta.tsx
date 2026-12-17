@@ -5,7 +5,8 @@
 // The link itself is the site's existing one door link (JoinLink), so the
 // referral code and first touch tags ride along exactly as before. The
 // count is a page event in the site's own analytics, named join_click. It
-// says which button, on which page, and which page the visit began on.
+// says which button (each name belongs to one page) and which page the
+// visit began on. Two properties, the most Vercel keeps on the Pro plan.
 // It is a press, never a signup. The beta counts a start only when Create
 // account opens. Nothing about the person is sent.
 
@@ -54,7 +55,7 @@ export default function JoinCta({
       className={className}
       onClick={() => {
         try {
-          track("join_click", { location, page: window.location.pathname, landing: landing() });
+          track("join_click", { location, landing: landing() });
         } catch {}
       }}
     >

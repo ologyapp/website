@@ -1043,7 +1043,8 @@ nav a:after{left:6px;width:calc(100% - 12px)}
 @media(max-width:790px){
  #zoom{width:min(94vw,var(--pzw,620px))}
  #zoom .zoomTools h2{font-size:1rem}
- #zoom .preview-area{place-items:start center}
+ #zoom .preview-area{place-items:start center;max-height:calc(96dvh - 92px);scrollbar-width:none}
+ #zoom .preview-area::-webkit-scrollbar{display:none}
  #zoom .preview-area img{width:100%}
  #zoom .preview-area.closer img{width:calc(var(--pzw)*1.25)}
 }

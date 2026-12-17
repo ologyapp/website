@@ -113,7 +113,7 @@ ok("no eligibility line sits under a button, and the questions still say who can
 // ---------- attribution is the site's own, never the reference page's shortcut
 ok("the script never writes a campaign tag or touches a join link", !/utm_|\.search\s*=|data-join-link|\.join['"`]\)\.forEach|website/.test(enhance));
 ok("the reference page's own script and single file are not shipped", !fs.existsSync(path.join(root, "public/v2/site.js")) && !fs.existsSync(path.join(root, "public/Ology_Website_v2.html")) && !fs.existsSync(path.join(root, "public/v2/style.css")));
-ok("the press count carries the button, the page and the landing page, and nothing about the person", /track\("join_click", \{ location, page: window\.location\.pathname, landing: landing\(\) \}\)/.test(read("components/v2/JoinCta.tsx")) && !/email|birth|journal|referrer|search/.test(bare(read("components/v2/JoinCta.tsx")).replace(/sessionStorage/g, "")));
+ok("the press count carries the button and the landing page, two properties as the Pro plan keeps, and nothing about the person", /track\("join_click", \{ location, landing: landing\(\) \}\)/.test(read("components/v2/JoinCta.tsx")) && !/email|birth|journal|referrer|search/.test(bare(read("components/v2/JoinCta.tsx")).replace(/sessionStorage/g, "")));
 
 // ---------- found in search. The prototype was noindex,nofollow. The site is not.
 ok("neither page carries the prototype's noindex", !/noindex|nofollow|index: false/.test(homePage + guidePage + home + guide));
