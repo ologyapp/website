@@ -51,6 +51,8 @@ export const DNA_DEMO = {
 
 export type HistoryRow = {
   year: string;
+  /** What kind of record this is, shown under the date. */
+  kind: string;
   /** Plain words. `title`, when set, is a work named inside `text` and is set in italics. */
   text: string;
   title?: string;
@@ -60,23 +62,27 @@ export type HistoryRow = {
 export const HISTORY: HistoryRow[] = [
   {
     year: "1926",
+    kind: "Memoir",
     text: "In her memoir The Bowl of Heaven, Evangeline Adams wrote that she had read J.P. Morgan’s horoscope and regularly described planetary movements to him.",
     title: "The Bowl of Heaven",
     sources: [{ label: "Memoir excerpt", href: "https://karenchristino.com/evangeline-adams/j-p-morgan-and-astrology/" }],
   },
   {
     year: "1948",
+    kind: "Book",
     text: "Donald A. Bradley published a book on planetary cycles and the stock market.",
     sources: [{ label: "Publication record", href: "https://books.google.com/books/about/Stock_Market_Prediction.html?id=AiyuPwAACAAJ" }],
   },
   {
     year: "1977",
+    kind: "Newsletter",
     text: "Arch Crawford began publishing Crawford Perspectives, a market newsletter that included astrology.",
     title: "Crawford Perspectives",
     sources: [{ label: "CMT Association biography", href: "https://cmtassociation.org/presenter/arch-crawford/" }],
   },
   {
     year: "2003 & 2006",
+    kind: "Published research",
     text: "Two studies reported differences in average stock returns around new and full moons.",
     sources: [
       { label: "Dichev and Janes, 2003", href: "https://doi.org/10.3905/jpe.2003.320053" },
@@ -103,5 +109,57 @@ export const GUIDE_QUESTIONS = [
   {
     question: "Do I need to know astrology?",
     answer: "No. Your birth date and birthplace are enough to start. You can add your birth time if you know it.",
+  },
+];
+
+// The three prints that open the guide. Andreas Cellarius, Harmonia
+// Macrocosmica. Titles, dates and source records as supplied in GALLERY.md
+// on Dec 17, 2026. They show how the sky was mapped and say nothing about
+// markets. Each sheet is shown whole.
+export type Plate = {
+  slug: string;
+  w: number;
+  h: number;
+  title: string;
+  artist: string;
+  year: string;
+  source: string;
+  alt: string;
+  detail: string;
+};
+
+export const GALLERY: Plate[] = [
+  {
+    slug: "zodiac",
+    w: 1200,
+    h: 1020,
+    title: "The northern sky",
+    artist: "Andreas Cellarius",
+    year: "1708 edition",
+    source: "https://commons.wikimedia.org/wiki/File:Cellarius-map-zodiac.jpg",
+    alt: "A map of constellations over a globe, with figures at its corners.",
+    detail: "Look closely at the animals near the pole. Cellarius marked the stars directly on their bodies.",
+  },
+  {
+    slug: "orbits",
+    w: 1280,
+    h: 1110,
+    title: "The planetary orbits",
+    artist: "Andreas Cellarius",
+    year: "1660",
+    source: "https://commons.wikimedia.org/wiki/File:1660_model_of_orbits_of_the_planets_by_Andreas_Cellarius.jpg",
+    alt: "A set of interlocking orbital bands on a cream ground.",
+    detail: "Trace one colored band all the way around. As it crosses the others, you can see how Cellarius gave the orbits depth on a flat page.",
+  },
+  {
+    slug: "luna",
+    w: 2890,
+    h: 2465,
+    title: "Theoria Lunae",
+    artist: "Andreas Cellarius",
+    year: "1708 edition",
+    source: "https://commons.wikimedia.org/wiki/File:Andreas_Cellarius%27_Theoria_Lunae.jpg",
+    alt: "A diagram with the Earth at the center and small views of the Moon around its edge.",
+    detail: "Start at the Earth in the middle. Around the edge, the illuminated portion of the Moon changes from one position to the next.",
   },
 ];

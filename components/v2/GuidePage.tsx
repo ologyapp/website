@@ -5,13 +5,48 @@
 // and the way back into Ology is on every screen of it.
 
 import { Fragment } from "react";
+import { getImageProps } from "next/image";
 import Link from "next/link";
-import { DNA_DEMO, GUIDE_QUESTIONS, HISTORY, type HistoryRow } from "@/lib/guide";
-import { PLATE_SVG } from "./art";
+import { DNA_DEMO, GALLERY, GUIDE_QUESTIONS, HISTORY, type HistoryRow, type Plate } from "@/lib/guide";
 import JoinCta from "./JoinCta";
-import { ARROW_LEFT, ARROW_RIGHT, Icon } from "./icons";
+import { ARROW_LEFT, ARROW_RIGHT, CHEVRON_LEFT, CHEVRON_RIGHT, Icon } from "./icons";
 
 const WORDMARK = "/v2/brand/ology-wordmark-inverse-lunar-haze.svg";
+const MARK = "/v2/brand/ology-mark-inverse-lunar-haze.svg";
+
+// One print in the opening frame. The page shows a rendition at the size
+// it is drawn. The link is the whole sheet, opened in the viewer, and it is
+// a plain link to the picture when scripts are off.
+function PlateFigure({ plate, index }: { plate: Plate; index: number }) {
+  const file = `/v2/gallery/${plate.slug}.jpg`;
+  const { props } = getImageProps({
+    src: file,
+    width: plate.w,
+    height: plate.h,
+    alt: plate.alt,
+    sizes: "(max-width: 790px) 92vw, 42vw",
+    quality: 90,
+    loading: index === 0 ? "eager" : "lazy",
+    fetchPriority: index === 0 ? "high" : "auto",
+  });
+  return (
+    <figure data-work={index} data-title={plate.title} data-off={index !== 0 ? "" : undefined}>
+      <a href={file} className="inspect" aria-label={`Enlarge ${plate.title}`} aria-haspopup="dialog">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the props come from next/image, alt included */}
+        <img {...props} alt={plate.alt} />
+      </a>
+      <figcaption>
+        <span className="work-title">{plate.title}</span>
+        <span className="plate-credit">
+          <a href={plate.source} target="_blank" rel="noopener">
+            {plate.artist}, {plate.year}
+          </a>
+        </span>
+        <span className="curator">{plate.detail}</span>
+      </figcaption>
+    </figure>
+  );
+}
 
 const CHAPTERS = [
   { id: "trader", label: "The trader" },
@@ -43,6 +78,8 @@ export default function GuidePage() {
           <Link className="guide-home" href="/" aria-label="Ology home">
             {/* eslint-disable-next-line @next/next/no-img-element -- the official SVG, served as it is */}
             <img width={128} height={53} src={WORDMARK} alt="Ology" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- the orbit mark, for the phone bar */}
+            <img className="mark" width={42} height={42} src={MARK} alt="" />
           </Link>
           <Link href="/" className="return" aria-label="Back to Ology">
             <Icon d={ARROW_LEFT} /> Back to Ology
@@ -56,16 +93,41 @@ export default function GuidePage() {
           <div className="guide-head">
             <div className="wrap">
               <div className="cover-copy">
-                <div className="label">Ology guide</div>
+                <div className="label">An Ology guide</div>
                 <h1 id="bookTitle">
                   Financial astrology
                   <br />
                   for traders
                 </h1>
                 <p>Financial astrology is the practice of comparing planetary cycles with events in financial markets.</p>
-                <p>Some astrologers also look at the birth chart of the person making the trade. That’s where Ology starts.</p>
+                <p>At Ology, we start with the birth chart of the person making the trade.</p>
               </div>
-              <div className="plate" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PLATE_SVG }} />
+              <div className="collection" role="region" aria-label="Celestial atlas by Andreas Cellarius">
+                <div className="works" aria-live="polite" aria-atomic="true">
+                  {GALLERY.map((plate, i) => (
+                    <PlateFigure key={plate.slug} plate={plate} index={i} />
+                  ))}
+                </div>
+                <div className="work-index">
+                  <button type="button" aria-label="Previous plate" data-step="-1">
+                    <Icon d={CHEVRON_LEFT} />
+                  </button>
+                  <button type="button" aria-label="Next plate" data-step="1">
+                    <Icon d={CHEVRON_RIGHT} />
+                  </button>
+                </div>
+                <dialog id="plate-view" aria-labelledby="art-title">
+                  <div className="work-tools">
+                    <h2 id="art-title"></h2>
+                    <button type="button" id="detail-size" aria-pressed="false">
+                      Zoom in
+                    </button>
+                    <button type="button" className="x" aria-label="Close"></button>
+                  </div>
+                  <div className="print-view" tabIndex={0} role="region" aria-label="Scrollable atlas plate. Press Enter to zoom."></div>
+                  <p className="object-note"></p>
+                </dialog>
+              </div>
             </div>
           </div>
 
@@ -74,8 +136,11 @@ export default function GuidePage() {
               <div className="guide-contents">
                 <span className="label">In this guide</span>
                 <nav aria-label="Guide contents">
-                  {CHAPTERS.map((c) => (
+                  {CHAPTERS.map((c, i) => (
                     <a key={c.id} href={`#${c.id}`} data-chapter={c.id}>
+                      <span className="number" aria-hidden="true">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
                       {c.label}
                     </a>
                   ))}
@@ -107,6 +172,16 @@ export default function GuidePage() {
                     <span>{DNA_DEMO.archetype}</span>
                     <span>Demo reading</span>
                   </div>
+                  <label className="dimension-choice">
+                    <span>Dimension</span>
+                    <select id="dimension" defaultValue={`d${DNA_DEMO.open}`}>
+                      {DNA_DEMO.readings.map((r, i) => (
+                        <option key={r.dimension} value={`d${i}`}>
+                          {r.dimension}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <div role="tablist" aria-label="Trade DNA dimensions">
                     {DNA_DEMO.readings.map((r, i) => (
                       <button
@@ -124,7 +199,10 @@ export default function GuidePage() {
                   </div>
                   {DNA_DEMO.readings.map((r, i) => (
                     <div key={r.dimension} className="reading-panel" role="tabpanel" id={`reading${i}`} aria-labelledby={`d${i}`} data-off={i !== DNA_DEMO.open ? "" : undefined}>
-                      <blockquote>“{r.line}”</blockquote>
+                      <span className="nojs-dimension" hidden>
+                        {r.dimension}
+                      </span>
+                      <p className="reading-line">{r.line}</p>
                       <div className="ask">
                         <p className="label">A question for your journal</p>
                         <p>{r.ask}</p>
@@ -146,7 +224,10 @@ export default function GuidePage() {
                 <div className="history-list">
                   {HISTORY.map((row) => (
                     <div key={row.year}>
-                      <span>{row.year}</span>
+                      <span>
+                        {row.year}
+                        <small>{row.kind}</small>
+                      </span>
                       <p>
                         {rowText(row)}
                         {row.sources.map((s) => (
@@ -187,10 +268,13 @@ export default function GuidePage() {
         </article>
 
         <section className="guide-close band">
-          <h2>Read your own chart</h2>
-          <p>Start with your trader archetype and explore your five Trade DNA dimensions.</p>
-          <JoinCta location="guide_close" />
-          <small>Free beta · United States · Ages 18+</small>
+          <div className="guide-frame wrap">
+            <div className="guide-invite">
+              <h2>Read your own chart</h2>
+              <p>Start with your trader archetype and explore your five Trade DNA dimensions.</p>
+              <JoinCta location="guide_close" />
+            </div>
+          </div>
         </section>
 
         <div className="wrap guide-end">
@@ -212,7 +296,7 @@ export default function GuidePage() {
       </main>
 
       <noscript>
-        <style>{`.o2 .reading-panel[data-off][data-off]{display:block;margin-top:2rem}.o2 .dna-box [role=tablist]{display:none!important}`}</style>
+        <style>{`.o2 .reading-panel[data-off][data-off]{display:block;margin-top:2rem}.o2 .dna-box [role=tablist],.o2 .dimension-choice,.o2 .work-index{display:none!important}.o2 .nojs-dimension{display:block!important}.o2 .works figure[data-off][data-off]{display:block;margin-top:2rem}.o2 .inspect{cursor:pointer}`}</style>
       </noscript>
     </div>
   );

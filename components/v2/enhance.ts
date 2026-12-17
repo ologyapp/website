@@ -11,6 +11,7 @@
 // a shortcut that marked every untagged visitor "website".
 
 const DWELL = 9300; // how long one archetype stays, in ms
+const HOLD = 14000; // how long the wheel rests after a visitor turns it by hand, in ms
 const STEP = 24; // degrees the hand travels per archetype
 
 export function enhance(doc: Document): () => void {
@@ -42,6 +43,8 @@ export function enhance(doc: Document): () => void {
       const panel = doc.getElementById(b.getAttribute("aria-controls") ?? "");
       if (panel) setOff(panel, b !== tab);
     }
+    const pick = tab.parentElement!.parentElement?.querySelector<HTMLSelectElement>("select#dimension");
+    if (pick) pick.value = tab.id;
   }
   for (const bar of all("[role=tablist]")) {
     const items = Array.from(bar.querySelectorAll<HTMLElement>("[role=tab]"));
@@ -87,6 +90,106 @@ export function enhance(doc: Document): () => void {
     on(win, "resize", setChapter);
   }
 
+  // ---------- dialogs. The browser's own, so Escape closes them and focus
+  // goes back to the control that opened them.
+  let afterDialog: () => void = () => {};
+  const dialogs = all<HTMLDialogElement>("dialog");
+  const show = (d: HTMLDialogElement) => {
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+    afterDialog();
+  };
+  dialogs.forEach((d) => {
+    on(d.querySelector(".x"), "click", () => d.close());
+    on(d, "click", (e) => {
+      const b = d.getBoundingClientRect();
+      if (e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) d.close();
+    });
+    on(d, "close", () => afterDialog());
+  });
+  cleanups.push(() => dialogs.forEach((d) => d.open && d.close()));
+
+  // ---------- the guide. On a phone the five dimensions are one native
+  // select, on wider screens they are keyboard tabs. Both turn the same panels.
+  const dimension = $<HTMLSelectElement>("select#dimension");
+  if (dimension) {
+    const box = dimension.closest<HTMLElement>(".dna-box")!;
+    const narrow = win.matchMedia("(max-width: 660px)");
+    const syncDimension = () => {
+      if (narrow.matches) box.setAttribute("data-picker", "");
+      else box.removeAttribute("data-picker");
+      box.querySelectorAll(".reading-panel").forEach((p) => {
+        p.setAttribute("role", narrow.matches ? "region" : "tabpanel");
+        if (narrow.matches) p.setAttribute("aria-live", "polite");
+        else p.removeAttribute("aria-live");
+      });
+    };
+    syncDimension();
+    on(narrow, "change", syncDimension);
+    on(dimension, "change", () => {
+      const tab = doc.getElementById(dimension.value);
+      if (tab) chooseTab(tab);
+    });
+  }
+
+  // ---------- the guide's three prints. One shows at a time in a steady
+  // frame. Opening one brings the whole sheet, which can be enlarged and
+  // moved around. This viewer is its own and shares nothing with the
+  // product preview on the home page.
+  const works = all("[data-work]");
+  if (works.length) {
+    const frame = $(".works")!;
+    const viewer = $<HTMLDialogElement>("#plate-view")!;
+    const pane = $(".print-view")!;
+    const size = $("#detail-size")!;
+    const note = $(".object-note")!;
+    let at = 0;
+    const switchWork = (n: number) => {
+      at = (n + works.length) % works.length;
+      works.forEach((w, i) => setOff(w, i !== at));
+    };
+    const setSize = (big: boolean) => {
+      pane.classList.toggle("detailed", big);
+      size.textContent = big ? "Fit to screen" : "Zoom in";
+      size.setAttribute("aria-pressed", String(big));
+      if (!big) pane.scrollTop = pane.scrollLeft = 0;
+    };
+    all("[data-step]").forEach((b) => on(b, "click", () => switchWork(at + Number(b.dataset.step))));
+    on(frame, "keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      switchWork(at + (e.key === "ArrowLeft" ? -1 : 1));
+      works[at].querySelector<HTMLElement>(".inspect")?.focus({ preventScroll: true });
+    });
+    works.forEach((fig, i) => {
+      const link = fig.querySelector<HTMLAnchorElement>(".inspect")!;
+      on(link, "click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        at = i;
+        const img = doc.createElement("img");
+        img.src = link.href;
+        img.alt = fig.querySelector("img")!.alt;
+        img.decoding = "async";
+        pane.replaceChildren(img);
+        $("#art-title")!.textContent = fig.dataset.title ?? "";
+        note.replaceChildren(...Array.from(fig.querySelectorAll(".plate-credit, .curator")).map((n) => n.cloneNode(true)));
+        note.querySelectorAll("[hidden]").forEach((n) => n.removeAttribute("hidden"));
+        show(viewer);
+        setSize(false);
+      });
+    });
+    on(size, "click", () => setSize(!pane.classList.contains("detailed")));
+    on(pane, "click", () => setSize(!pane.classList.contains("detailed")));
+    on(pane, "keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setSize(!pane.classList.contains("detailed"));
+      }
+    });
+    on(viewer, "close", () => pane.replaceChildren());
+  }
+
   const home = $("#home");
   if (!home) return () => cleanups.forEach((f) => f());
 
@@ -119,31 +222,13 @@ export function enhance(doc: Document): () => void {
     }
   });
 
-  // ---------- dialogs. The browser's own, so Escape closes them and focus
-  // goes back to the control that opened them.
-  const dialogs = all<HTMLDialogElement>("dialog");
-  const show = (d: HTMLDialogElement) => {
-    if (!d.open) d.showModal();
-    d.scrollTop = 0;
-    clock();
-  };
-  dialogs.forEach((d) => {
-    on(d.querySelector(".x"), "click", () => d.close());
-    on(d, "click", (e) => {
-      const b = d.getBoundingClientRect();
-      if (e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) d.close();
-    });
-    on(d, "close", () => clock());
-  });
-  cleanups.push(() => dialogs.forEach((d) => d.open && d.close()));
-
   // ---------- the wheel
   const spec = $(".specimen")!;
   const center = $(".centerpiece")!;
   const examples = all(".example");
   const auras = all(".aura");
   const segments = all(".pick");
-  const auto = $(".auto-toggle")!;
+  const auto = $(".motion-setting")!;
   const hand = root.querySelector<SVGGElement>(".hand");
   const travel = root.querySelector<SVGGElement>(".travel");
   const trace = root.querySelector<SVGGElement>(".trace");
@@ -154,7 +239,16 @@ export function enhance(doc: Document): () => void {
 
   let index = 0;
   let angle = 0;
+  // `manual` is the visitor's own choice, made with the footer control and
+  // kept for their next visit. `held` is a short rest after they turn the
+  // wheel by hand, so it does not move under their thumb.
   let manual = false;
+  let held = 0;
+  try {
+    manual = win.localStorage.getItem("ology-motion") === "off";
+  } catch {
+    /* storage can be closed. The choice then lasts for this visit. */
+  }
   let hovering = false;
   let focused = false;
   let inView = true;
@@ -163,12 +257,12 @@ export function enhance(doc: Document): () => void {
   let raf = 0;
   let arc = 0;
 
-  const stopped = () => still.matches || manual || hovering || focused || !inView || doc.hidden || !!root.querySelector("dialog[open]");
+  const stopped = () => still.matches || manual || held > 0 || hovering || focused || !inView || doc.hidden || !!root.querySelector("dialog[open]");
   function playState() {
     auto.hidden = still.matches;
-    auto.dataset.paused = String(manual);
-    auto.setAttribute("aria-label", (manual ? "Resume" : "Pause") + " automatic archetype rotation");
-    auto.title = manual ? "Resume" : "Pause";
+    auto.textContent = manual ? "Enable motion" : "Reduce motion";
+    auto.setAttribute("aria-pressed", String(manual));
+    root!.toggleAttribute("data-still", manual);
   }
   function clock() {
     win.cancelAnimationFrame(raf);
@@ -198,8 +292,11 @@ export function enhance(doc: Document): () => void {
     const next = (n + count) % count;
     const a = entries[next];
     if (byHand) {
-      manual = true;
-      playState();
+      win.clearTimeout(held);
+      held = win.setTimeout(() => {
+        held = 0;
+        clock();
+      }, HOLD);
       clock();
       arc += (STEP * elapsed) / DWELL;
       elapsed = 0;
@@ -215,7 +312,7 @@ export function enhance(doc: Document): () => void {
     travel?.style.setProperty("--turn", `${angle}deg`);
     trace?.style.setProperty("--tilt", `${-angle * 1.7}deg`);
     etch?.style.setProperty("--angle", `${-angle * 0.22}deg`);
-    center.setAttribute("aria-label", `Read the ${a.name} example. ${a.tagline}`);
+    center.setAttribute("aria-label", `Open the ${a.name} reading. ${a.tagline}`);
     examples.forEach((el, i) => {
       el.classList.toggle("visible", i === index);
       auras[i]?.classList.toggle("active", i === index);
@@ -223,13 +320,15 @@ export function enhance(doc: Document): () => void {
     });
   }
 
+  afterDialog = clock;
+
   const chooser = $<HTMLDialogElement>("#archetypes")!;
   const read = $<HTMLDialogElement>("#reading")!;
   const readings = all("[data-reading]");
   function reading() {
     const a = entries[index];
     read.style.setProperty("--tone", a.color);
-    read.setAttribute("aria-label", `Sample archetype, ${a.name}`);
+    read.setAttribute("aria-label", `${a.name} reading`);
     readings.forEach((el, i) => setOff(el, i !== index));
     show(read);
   }
@@ -256,10 +355,15 @@ export function enhance(doc: Document): () => void {
   on(center, "click", reading);
   on(auto, "click", () => {
     manual = !manual;
-    focused = false;
+    try {
+      win.localStorage.setItem("ology-motion", manual ? "off" : "on");
+    } catch {
+      /* see above */
+    }
     playState();
     clock();
   });
+  cleanups.push(() => win.clearTimeout(held));
   on($(".car-prev"), "click", () => setHero(index - 1, true, -1));
   on($(".car-next"), "click", () => setHero(index + 1, true, 1));
   on(spec, "keydown", (e) => {
@@ -278,8 +382,8 @@ export function enhance(doc: Document): () => void {
     hovering = false;
     clock();
   });
-  on(spec, "focusin", (e) => {
-    focused = e.target !== auto;
+  on(spec, "focusin", () => {
+    focused = true;
     clock();
   });
   on(spec, "focusout", () => {
@@ -344,44 +448,42 @@ export function enhance(doc: Document): () => void {
   const idle = win.requestIdleCallback ?? ((f: () => void) => win.setTimeout(f, 1200));
   idle(() => !signal.aborted && auras.forEach((_, i) => loadAura(i)));
 
-  // ---------- enlarge a screen. The originals are fetched here and only here.
+  // ---------- enlarge a preview. The same crop the page shows, larger, and
+  // nothing else. The picture is copied as it stands, both layouts, so the
+  // browser picks a sharper rendition of the same file. Pinch zoom is the
+  // browser's own. A tap or Enter steps the picture up and lets it move.
   const zoom = $<HTMLDialogElement>("#zoom")!;
-  const pan = $(".pan")!;
-  const mag = $("#magnify")!;
-  function scale(large: boolean) {
-    mag.setAttribute("aria-pressed", String(large));
-    mag.textContent = large ? "Fit to screen" : "Zoom in";
-    pan.classList.toggle("large", large);
-    pan.scrollTop = pan.scrollLeft = 0;
-  }
+  const area = $(".preview-area")!;
+  const closer = () => area.classList.toggle("closer");
   all("[data-zoom]").forEach((b) =>
     on(b, "click", () => {
       const panel = doc.getElementById(`panel${b.dataset.zoom}`)!;
-      const set = doc.createElement("span");
-      set.className = panel.querySelector(".screen-set")!.className;
-      panel.querySelectorAll<HTMLImageElement>(".screen-set img").forEach((img) => {
-        const picture = doc.createElement("picture");
-        if (img.dataset.fullPhone) {
-          const source = doc.createElement("source");
-          source.media = "(max-width: 660px)";
-          source.srcset = img.dataset.fullPhone;
-          picture.append(source);
+      const shown = panel.querySelector<HTMLElement>(".product-view picture")!;
+      const copy = shown.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll<HTMLImageElement | HTMLSourceElement>("img, source").forEach((n) => {
+        n.sizes = "96vw";
+        if (n instanceof HTMLImageElement) {
+          n.loading = "eager";
+          n.removeAttribute("fetchpriority");
         }
-        const full = doc.createElement("img");
-        full.src = img.dataset.full!;
-        full.alt = img.alt;
-        full.decoding = "async";
-        picture.append(full);
-        set.append(picture);
       });
-      pan.replaceChildren(set);
+      area.classList.remove("closer");
+      // The crop's own sizes travel with it, so the dialog fits this crop and no other.
+      zoom.style.cssText = shown.style.cssText;
+      area.replaceChildren(copy);
       $("#zTitle")!.textContent = panel.dataset.view ?? "Inside Ology";
       show(zoom);
-      scale(false);
+      area.scrollTop = area.scrollLeft = 0;
     }),
   );
-  on(mag, "click", () => scale(!pan.classList.contains("large")));
-  on(zoom, "close", () => pan.replaceChildren());
+  on(area, "click", closer);
+  on(area, "keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      closer();
+    }
+  });
+  on(zoom, "close", () => area.replaceChildren());
 
   // ---------- the four investor examples
   const person = $<HTMLDialogElement>("#person")!;
@@ -391,7 +493,7 @@ export function enhance(doc: Document): () => void {
     active = (k + people.length) % people.length;
     people.forEach((el, i) => setOff(el, i !== active));
     const p = people[active];
-    person.setAttribute("aria-label", `Investor example, ${p.dataset.name}`);
+    person.setAttribute("aria-label", `Investor reading, ${p.dataset.name}`);
     person.style.setProperty("--tone", p.dataset.color!);
     $("#count")!.textContent = `${active + 1} of ${people.length}`;
     if (!person.open) show(person);

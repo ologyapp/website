@@ -10,8 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { ARCHETYPES } from "../../lib/archetypes";
 import { INVESTORS } from "../../lib/investors";
-import { DNA_DEMO, GUIDE_QUESTIONS, HISTORY } from "../../lib/guide";
+import { DNA_DEMO, GALLERY, GUIDE_QUESTIONS, HISTORY } from "../../lib/guide";
 import { faqsList } from "../../lib/faqs";
+import { FEATURED } from "../../lib/featuredInvestors";
 import { PUBLIC_PAGES } from "../../lib/publicPages";
 import { SOCIAL_LINKS } from "../../lib/socialLinks";
 import { JOIN_LABEL, JOIN_URL, SIGNIN_URL, SITE_URL } from "../../lib/site";
@@ -54,14 +55,19 @@ const LOCKED: Record<string, [string, string]> = {
   "Reserved Operator": ["Quiet for months, then all in.", "#2EE6A8"],
   "Intuitive Visionary": ["Looks wrong, until the chart catches up.", "#9957FF"],
 };
-ok("fifteen sample archetypes, no more and no fewer", ARCHETYPES.length === 15 && new Set(ARCHETYPES.map((a) => a.name)).size === 15);
+ok("fifteen archetype readings, no more and no fewer", ARCHETYPES.length === 15 && new Set(ARCHETYPES.map((a) => a.name)).size === 15);
 const off = ARCHETYPES.filter((a) => !LOCKED[a.name] || LOCKED[a.name][0] !== a.tagline || LOCKED[a.name][1] !== a.color).map((a) => a.name);
 ok("every name, tagline and accent is the locked one", off.length === 0, off);
 ok("Calibrated Maverick carries its line colour, and only it has one", ARCHETYPES.filter((a) => a.line).map((a) => `${a.name} ${a.line}`).join() === "Calibrated Maverick #E0446A");
 ok("every archetype has its texture file", ARCHETYPES.every((a) => fs.existsSync(path.join(root, "public/v2/archetypes", `${a.slug}.webp`))));
 ok("all fifteen are written on the page by the server, on the wheel, in the list and as readings", (home.match(/ARCHETYPES\.map\(/g) ?? []).length === 4 && /data-reading=\{i\}/.test(home) && /\{a\.summary\}/.test(home) && /\{a\.shadow\}/.test(home));
-ok("the wheel can be paused, stepped and browsed", ["auto-toggle", "car-prev", "car-next", "data-browse"].every((c) => home.includes(c)) && /aria-roledescription="carousel"/.test(home));
-ok("reduced motion stops the wheel and removes the pause control", /prefers-reduced-motion: reduce/.test(enhance) && /auto\.hidden = still\.matches/.test(enhance) && /@media\(prefers-reduced-motion:reduce\)\{\s*\*,\*:before,\*:after\{[^}]*animation:none!important;transition:none!important/.test(css));
+// Round 2, Dec 17. The inline pause icon and the divider are gone. The wheel keeps its arrows, the list, swipe and the keyboard, and the one motion control is text in the footer.
+ok("the wheel can be stepped, swiped, browsed and driven from the keyboard", ["car-prev", "car-next", "data-browse"].every((c) => home.includes(c)) && /aria-roledescription="carousel"/.test(home) && /touchstart|pointerdown/.test(enhance) && /ArrowRight: index \+ 1/.test(enhance));
+ok("no inline pause control and no divider beside the wheel controls", !/auto-toggle/.test(home + enhance + css) && !/className="(stop|go)"/.test(home));
+ok("one text motion control sits in the footer and remembers the choice", /<footer[\s\S]*className="motion-setting"[\s\S]*Reduce motion[\s\S]*<\/footer>/.test(home) && /"Enable motion" : "Reduce motion"/.test(enhance) && /ology-motion/.test(enhance) && !/<svg|<Icon/.test(home.slice(home.indexOf('className="motion-setting"'), home.indexOf("Reduce motion"))));
+ok("the wheel rests while a hand is on it, then goes on", /held = win\.setTimeout/.test(enhance) && /manual \|\| held > 0 \|\| hovering/.test(enhance));
+ok("no sample or example wording is left, in labels, accessible names or the script", !/Sample archetype|View example|Sample data|sample archetypes|example readings|Investor example|Read the \$\{[^}]+\} example/i.test(home + enhance));
+ok("reduced motion stops the wheel and removes the motion control", /prefers-reduced-motion: reduce/.test(enhance) && /auto\.hidden = still\.matches/.test(enhance) && /@media\(prefers-reduced-motion:reduce\)\{\s*\*,\*:before,\*:after\{[^}]*animation:none!important/.test(css));
 ok("no copy or save action anywhere on the two pages", !/clipboard|navigator\.share|\bSave\b|\bCopy\b|download=/.test(home + guide + enhance));
 
 // ---------- Trade DNA, the fixed order
@@ -70,17 +76,29 @@ ok("the home page names the five in the same order", /Risk, Pressure, Conviction
 
 // ---------- Inside Ology
 ok("five product views, in order", ["Observatory", "Trade DNA", "Weekly climate", "Daily Insight", "Journal"].every((n, i, all) => home.indexOf(`name: "${n}"`) > -1 && (i === 0 || home.indexOf(`name: "${n}"`) > home.indexOf(`name: "${all[i - 1]}"`))));
-const screens = [...home.matchAll(/`\$\{SCREENS\}\/([\w-]+\.png)`/g)].map((m) => m[1]);
-ok("every screen file named on the page exists", screens.length >= 14 && screens.every((f) => fs.existsSync(path.join(root, "public/v2/screens", f))), screens.filter((f) => !fs.existsSync(path.join(root, "public/v2/screens", f))));
-ok("screens are sized by the image service and loaded lazily, the original only on enlarge", /getImageProps\(/.test(home) && /loading: "lazy"/.test(home) && /data-full=\{shot\.full\}/.test(home) && /full\.src = img\.dataset\.full/.test(enhance));
-ok("the two long screens show a cropped preview, never the original, until enlarged", /src: `\$\{SCREENS\}\/observe-preview\.png`/.test(home) && /full: `\$\{SCREENS\}\/observe\.png`/.test(home) && /src: `\$\{SCREENS\}\/mobile-preview\.png`/.test(home));
-ok("every view says it is a demo account with sample data", (home.match(/Demo account · Sample data/g) ?? []).length >= 2);
+// Round 2, Dec 17. One crop per view per layout, captured from the live beta in the demonstration account.
+// The page and the enlarged view show the same file. No longer view exists anywhere in public/.
+const crops = [...home.matchAll(/`\$\{PRODUCT\}\/([\w-]+\.png)`/g)].map((m) => m[1]);
+const productDir = path.join(root, "public/v2/product");
+ok("ten crops, a desktop and a phone layout for each of the five views", crops.length === 10 && ["observatory", "trade-dna", "weekly-climate", "daily-insight", "journal"].every((v) => crops.includes(`${v}-desktop.png`) && crops.includes(`${v}-phone.png`)), crops);
+ok("the ten crops are the only product pictures in public", fs.readdirSync(productDir).sort().join() === [...crops].sort().join() && !fs.existsSync(path.join(root, "public/v2/screens")), fs.readdirSync(productDir));
+const png = (f: string) => { const b = fs.readFileSync(path.join(productDir, f)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), alpha: b[25] === 6 }; };
+const stated = [...home.matchAll(/src: `\$\{PRODUCT\}\/([\w-]+\.png)`, w: (\d+), h: (\d+), css: (\d+)/g)].map((m) => ({ f: m[1], w: +m[2], h: +m[3], css: +m[4] }));
+ok("each crop is the size the page says, with a clear exterior, at 1.85 times the app's size or more", stated.length === 10 && stated.every((s) => { const d = png(s.f); return d.w === s.w && d.h === s.h && d.alpha && s.w / s.css >= 1.85; }), stated.filter((s) => { const d = png(s.f); return !(d.w === s.w && d.h === s.h && d.alpha && s.w / s.css >= 1.85); }));
+ok("crops are sized by the image service, one picture per view with a phone source", /getImageProps\(/.test(home) && /<source media="\(max-width: 790px\)"/.test(home) && /loading: first \? "eager" : "lazy"/.test(home));
+ok("no original, long view or second screenshot is named anywhere", !/data-full|fullPhone|shots:|observe\.png|mobile\.png|sky\.png|day-phone|record\.png|screen-set/.test(home + enhance + css));
+ok("enlarge shows the same crop and fetches no other picture", /shown\.cloneNode\(true\)/.test(enhance) && !/\.src = /.test(enhance.slice(enhance.indexOf("enlarge a preview"), enhance.indexOf("the four investor"))) && /area\.replaceChildren\(copy\)/.test(enhance));
+ok("the enlarged view keeps the demo account caption", /<small>Ology · Demo account<\/small>/.test(home));
+ok("no device frame is drawn around the product", !/hardware|casing|aperture|phone-header/.test(home + css));
 ok("the enlarge view closes on Escape with focus restored, by using the browser's own dialog", /showModal\(\)/.test(enhance) && !/tabindex="-1" role="dialog"/.test(home) && (home.match(/<dialog /g) ?? []).length === 5);
 
 // ---------- the four investors
 ok("four public investor examples", INVESTORS.length === 4);
 ok("each is paired with one of the fifteen", INVESTORS.every((p) => ARCHETYPES.some((a) => a.name === p.archetype)));
-ok("each portrait has a credit, a source and a licence", INVESTORS.every((p) => p.photo.credit && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.photo.source) && p.photo.license && fs.existsSync(path.join(root, "public/v2/people", `${p.slug}.jpg`))));
+ok("each portrait has a credit, a source, a licence, its file and one framing", INVESTORS.every((p) => p.photo.credit && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.photo.source) && p.photo.license && p.photo.crop.scale >= 1 && fs.existsSync(path.join(root, "public/v2/portraits", `${p.slug}.jpg`))));
+ok("the grid and the opened profile draw a face from the same framing", (home.match(/<Portrait p=\{p\} at="(grid|profile)" \/>/g) ?? []).length === 2 && /objectPosition: crop\.focus, transformOrigin: crop\.origin, scale: crop\.scale/.test(home) && !fs.existsSync(path.join(root, "public/v2/people")));
+ok("Graham's portrait is the 485 by 600 source, never enlarged into a new file", INVESTORS.filter((p) => p.slug === "benjamin-graham").every((p) => p.photo.w === 485 && p.photo.h === 600));
+ok("the weekly rotation publishes nothing by itself and keeps three of four", FEATURED.autoPublish === false && FEATURED.live.length === 4 && FEATURED.rotatingSeat >= 0 && FEATURED.rotatingSeat < 4 && !/writeFileSync|git |fetch\(/.test(read("scripts/featured-investors.ts")));
 ok("the page prints the credits and the no endorsement note", /Photo credits/.test(home) && /No endorsement implied\./.test(home) && /p\.photo\.source/.test(home) && /p\.photo\.license/.test(home));
 ok("the rest of the library stays in the beta, and the page says where it is there", /Join to see the full library/.test(home) && /Inside the beta, open Library in the menu, then Investor Profiles\./.test(home) && !/Investor-profile/.test(home));
 ok("the readings are about the archetype, never a claim about the person", INVESTORS.every((p) => new RegExp(`^A ${p.archetype} `).test(p.body) && !new RegExp(p.name.split(" ")[1]).test(p.body + p.shadow)));
@@ -89,7 +107,8 @@ ok("the readings are about the archetype, never a claim about the person", INVES
 ok("the one button reads Find my trader archetype and goes to the one door", JOIN_LABEL === "Find my trader archetype" && JOIN_URL === "https://beta.ologyapp.com/join");
 ok("sign in is kept, at the beta's own page", SIGNIN_URL === "https://beta.ologyapp.com/signin" && /Sign in/.test(home));
 ok("no waitlist, application or invitation code", !/waitlist|wait list|apply (for|to join)|application|invite code|invitation code/i.test(home + guide + JSON.stringify(faqsList) + JSON.stringify(GUIDE_QUESTIONS)));
-ok("the access line says free beta, United States, 18 and over", (home.match(/Free beta/g) ?? []).length === 2 && /United States/.test(home) && /Ages 18\+/.test(home) && /Free beta · United States · Ages 18\+/.test(guide));
+// Round 2, Dec 17. The line under the buttons is gone from both pages. Who can join stays in the questions and in the beta's own enrollment.
+ok("no eligibility line sits under a button, and the questions still say who can join", !/Free beta/.test(home + guide) && faqsList.some((f) => /Who can join/.test(f.question) && /United States/.test(f.answer) && /18/.test(f.answer)));
 
 // ---------- attribution is the site's own, never the reference page's shortcut
 ok("the script never writes a campaign tag or touches a join link", !/utm_|\.search\s*=|data-join-link|\.join['"`]\)\.forEach|website/.test(enhance));
@@ -117,12 +136,20 @@ ok("the guide's marked up questions are the four printed on the page", GUIDE_QUE
 ok("no rating, review or award is claimed anywhere", !/aggregateRating|reviewCount|ratingValue|"Review"|award/.test(sd + guidePage + homePage));
 
 // ---------- the guide answers the question in its first words
-const opening = guide.slice(guide.indexOf("<h1"), guide.indexOf('className="plate"')).replace(/<[^>]+>|\{[^}]*\}/g, " ").split(/\s+/).filter(Boolean);
+const opening = guide.slice(guide.indexOf("<h1"), guide.indexOf('className="collection"')).replace(/<[^>]+>|\{[^}]*\}/g, " ").split(/\s+/).filter(Boolean);
 ok("the guide defines financial astrology, and says who it is for, inside its first 100 words", opening.length <= 100 && /Financial astrology for traders/.test(opening.join(" ")) && /Financial astrology is the practice of comparing planetary cycles with events in financial markets\./.test(opening.join(" ")), opening.length);
 ok("the Morgan account is attributed to Adams's memoir", /^In her memoir The Bowl of Heaven, Evangeline Adams wrote that/.test(HISTORY[0].text) && !/billionaires|Millionaires/.test(JSON.stringify(HISTORY)));
 ok("every history row names its source", HISTORY.every((h) => h.sources.length >= 1 && h.sources.every((s) => /^https:\/\//.test(s.href))));
 ok("the page says the studies do not test a personal reading", /The studies leave open what caused the\s+differences\. Neither tested whether a birth chart describes an individual trader\./.test(guide));
 ok("the guide leads back into Ology", /href="\/#journal"/.test(guide) && (guide.match(/<JoinCta /g) ?? []).length === 2 && /Back to Ology/.test(guide));
+// Round 2, Dec 17. The guide opens as an exhibition.
+ok("three prints open the guide, each with a title, a date, a source record and a detail", GALLERY.length === 3 && GALLERY.every((g) => g.title && g.year && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(g.source) && g.detail.length > 30 && g.alt.length > 20 && fs.existsSync(path.join(root, "public/v2/gallery", `${g.slug}.jpg`))));
+ok("each print is a plain link to the whole sheet, so it opens with scripts off", /<a href=\{file\} className="inspect"/.test(guide) && /works figure\[data-off\]\[data-off\]\{display:block/.test(guide));
+ok("the print viewer is its own dialog and can be zoomed and moved", /<dialog id="plate-view"/.test(guide) && /setSize\(!pane\.classList\.contains\("detailed"\)\)/.test(enhance) && !/#zoom|preview-area/.test(guide));
+ok("the five readings are plain paragraphs with no quotation marks", /<p className="reading-line">\{r\.line\}<\/p>/.test(guide) && !/blockquote|“\{r\.line\}”/.test(guide) && DNA_DEMO.readings.every((r) => !/[“”"]/.test(r.line)));
+ok("a native selector on phones and keyboard tabs on wider screens, Pressure first", /<select id="dimension" defaultValue=\{`d\$\{DNA_DEMO\.open\}`\}>/.test(guide) && DNA_DEMO.open === 1 && /role="tablist" aria-label="Trade DNA dimensions"/.test(guide) && /max-width: 660px/.test(enhance));
+ok("four numbered chapters", /padStart\(2, "0"\)/.test(guide) && (guide.match(/id: "(trader|demo|history|questions)"/g) ?? []).length === 4);
+ok("each record says what kind it is, memoir, book, newsletter or published research", HISTORY.map((h) => h.kind).join() === "Memoir,Book,Newsletter,Published research" && /<small>\{row\.kind\}<\/small>/.test(guide));
 
 // ---------- the words. Voice rules and the standing restricted vocabulary.
 const quoted = (s: string) => [...s.matchAll(/"((?:[^"\\\n]|\\.){12,})"/g)].map((m) => m[1]);
@@ -148,7 +175,7 @@ ok("no false urgency or hype", hits(/limited time|hurry|last chance|don't miss|a
 ok("no canned contrast of the not X, it is Y kind in the site's own words", hits(/\b(isn't|is not|aren't|not) [^.]{2,40}, (it's|it is|they're|but)\b/i).length === 0, hits(/\b(isn't|is not|aren't|not) [^.]{2,40}, (it's|it is|they're|but)\b/i));
 ok("no engine mechanics", hits(/\b(orb|stellium|whole sign|house system|score modifier|scoring|weights?|gate|tier [12]|hard aspects?)\b/i).length === 0, hits(/\b(orb|stellium|whole sign|house system|scoring|gate|tier [12])\b/i));
 ok("Ology is never in capitals and never called an astrology app", hits(/OLOGY|astrology (app|platform|tool)\b|Ology AI/).length === 0);
-ok("no private record, a real member is never shown", hits(/@gmail|@yahoo|member since|\bDOB\b/i).length === 0 && /Jordan/.test(home));
+ok("no private record, a real member is never shown", hits(/@gmail|@yahoo|member since|\bDOB\b|Christina/i).length === 0 && /Demo account/.test(home));
 ok("the ruled sentence is on the home page and in its search data", faqsList[0].answer.startsWith("Ology is a behavioral timing engine for markets, built on financial astrology.") && /Ology is a behavioral timing engine for markets, built on financial astrology\./.test(homePage));
 
 // ---------- brand, as written in the stylesheet (the rendered values are measured in a browser)

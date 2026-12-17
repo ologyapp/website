@@ -9,6 +9,7 @@
     "lint": "eslint",
     "check:media": "node scripts/check-archetype-media.mjs",
     "build:sky": "tsx scripts/build-sky-cards.tsx",
+    "featured": "tsx scripts/featured-investors.ts",
     "prebuild": "node scripts/check-archetype-media.mjs"
   },
   "dependencies": {

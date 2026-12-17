@@ -2,14 +2,14 @@
 // (Ology_Website_v2.html, Dec 17) into the site's own framework.
 //
 // Everything a visitor or a crawler reads is written here on the server,
-// all fifteen sample archetypes, the five product views, the four investor
-// examples and the six questions. The script (components/v2/Enhance.tsx)
+// all fifteen archetype readings, the five product views, the four investor
+// readings and the six questions. The script (components/v2/Enhance.tsx)
 // only adds movement and opens what is already on the page.
 
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { ARCHETYPES } from "@/lib/archetypes";
-import { INVESTORS } from "@/lib/investors";
+import { INVESTORS, type Investor } from "@/lib/investors";
 import { faqsList } from "@/lib/faqs";
 import { SIGNIN_URL } from "@/lib/site";
 import { WHEEL_SVG } from "./art";
@@ -30,19 +30,16 @@ import {
 
 const WORDMARK = "/v2/brand/ology-wordmark-inverse-lunar-haze.svg";
 const MARK = "/v2/brand/ology-mark-inverse-lunar-haze.svg";
-const SCREENS = "/v2/screens";
+const PRODUCT = "/v2/product";
 
-type Shot = {
-  /** What the page shows. A crop of the top for the two long screens. */
-  src: string;
-  w: number;
-  h: number;
-  phone?: { src: string; w: number; h: number };
-  /** The original, opened only when a visitor asks to enlarge it. */
-  full: string;
-  fullPhone?: string;
-  alt: string;
-};
+// Inside Ology. One crop per view per layout, each taken from the live beta
+// (beta.ologyapp.com) in the Jordan demonstration account on Dec 17, 2026,
+// at the app's real desktop and phone layouts. Each file is one whole card
+// with its own edge and nothing redrawn. `css` is the card's width in the
+// app, so the page never shows it larger than the app does. These ten files
+// are the only product pictures in public/. The enlarged view shows the
+// same file and nothing more. Sources are listed in the build record.
+type Crop = { src: string; w: number; h: number; css: number };
 
 type View = {
   name: string;
@@ -50,7 +47,10 @@ type View = {
   icon: React.ReactNode;
   title: string;
   body: string;
-  shots: Shot[];
+  phoneBody: string;
+  alt: string;
+  desktop: Crop;
+  phone: Crop;
 };
 
 const VIEWS: View[] = [
@@ -59,18 +59,11 @@ const VIEWS: View[] = [
     compact: "Overview",
     icon: <ObservatoryIcon />,
     title: "A day in the Observatory",
-    body: "Read your daily insight alongside your watchlist. Compare how the day feels to you with what’s happening in the market.",
-    shots: [
-      {
-        src: `${SCREENS}/observe-preview.png`,
-        w: 2880,
-        h: 2100,
-        phone: { src: `${SCREENS}/mobile-preview.png`, w: 780, h: 1720 },
-        full: `${SCREENS}/observe.png`,
-        fullPhone: `${SCREENS}/mobile.png`,
-        alt: "The Observatory with Jordan’s daily reading, watchlist and market context.",
-      },
-    ],
+    body: "Start with the day’s reading for your chart. The row beneath it shows which of your five Trade DNA dimensions are heightened today.",
+    phoneBody: "Start with the day’s reading for your chart.",
+    alt: "Today’s reading in the Observatory, with five Trade DNA markers beneath it.",
+    desktop: { src: `${PRODUCT}/observatory-desktop.png`, w: 1342, h: 808, css: 671 },
+    phone: { src: `${PRODUCT}/observatory-phone.png`, w: 916, h: 1174, css: 458 },
   },
   {
     name: "Trade DNA",
@@ -78,17 +71,10 @@ const VIEWS: View[] = [
     icon: <TradeDnaIcon />,
     title: "Under pressure",
     body: "Two traders can share an archetype and handle pressure very differently. Trade DNA goes into the details of your own reading.",
-    shots: [
-      {
-        src: `${SCREENS}/dna.png`,
-        w: 2136,
-        h: 1066,
-        phone: { src: `${SCREENS}/dna-phone.png`, w: 716, h: 1518 },
-        full: `${SCREENS}/dna.png`,
-        fullPhone: `${SCREENS}/dna-phone.png`,
-        alt: "Trade DNA for a demo account, with the five personal readings.",
-      },
-    ],
+    phoneBody: "Explore how you handle risk, pressure and conviction.",
+    alt: "A trader’s five Trade DNA dimensions, Risk, Pressure, Conviction, Discipline and Horizon.",
+    desktop: { src: `${PRODUCT}/trade-dna-desktop.png`, w: 2116, h: 1082, css: 1058 },
+    phone: { src: `${PRODUCT}/trade-dna-phone.png`, w: 864, h: 1390, css: 457 },
   },
   {
     name: "Weekly climate",
@@ -96,44 +82,21 @@ const VIEWS: View[] = [
     icon: <WeekIcon />,
     title: "The week ahead",
     body: "Look through the week’s planetary events. Open a day to see the times and which parts of your Trade DNA come up.",
-    shots: [
-      {
-        src: `${SCREENS}/celestial.png`,
-        w: 1356,
-        h: 932,
-        phone: { src: `${SCREENS}/week-phone.png`, w: 716, h: 934 },
-        full: `${SCREENS}/celestial.png`,
-        fullPhone: `${SCREENS}/week-phone.png`,
-        alt: "Weekly climate showing seven days and their planetary events.",
-      },
-      {
-        src: `${SCREENS}/sky.png`,
-        w: 749,
-        h: 932,
-        phone: { src: `${SCREENS}/day-phone.png`, w: 716, h: 1560 },
-        full: `${SCREENS}/sky.png`,
-        fullPhone: `${SCREENS}/day-phone.png`,
-        alt: "A timeline of one day in the sky.",
-      },
-    ],
+    phoneBody: "See the week’s planetary events, day by day.",
+    alt: "A week of planetary events in Weekly climate.",
+    desktop: { src: `${PRODUCT}/weekly-climate-desktop.png`, w: 1342, h: 932, css: 671 },
+    phone: { src: `${PRODUCT}/weekly-climate-phone.png`, w: 916, h: 866, css: 458 },
   },
   {
     name: "Daily Insight",
     compact: "Daily",
     icon: <DailyIcon />,
     title: "Days like today",
-    body: "Look back at days with similar conditions. See what the market did and what you recorded in your journal at the time.",
-    shots: [
-      {
-        src: `${SCREENS}/days.png`,
-        w: 2136,
-        h: 1120,
-        phone: { src: `${SCREENS}/days-phone.png`, w: 716, h: 1648 },
-        full: `${SCREENS}/days.png`,
-        fullPhone: `${SCREENS}/days-phone.png`,
-        alt: "Past days in Daily Insight with market context and space for journal entries.",
-      },
-    ],
+    body: "Look back at days with similar conditions. See what the sky did, what the market did and what you recorded at the time.",
+    phoneBody: "See what the market did on days like today.",
+    alt: "Days like today in Daily Insight, with what the sky did and what the market did.",
+    desktop: { src: `${PRODUCT}/daily-insight-desktop.png`, w: 2116, h: 1136, css: 1058 },
+    phone: { src: `${PRODUCT}/daily-insight-phone.png`, w: 916, h: 1664, css: 458 },
   },
   {
     name: "Journal",
@@ -141,41 +104,61 @@ const VIEWS: View[] = [
     icon: <JournalIcon />,
     title: "The days you stayed out count, too.",
     body: "Record what you decided, how you felt and whether you followed your plan. You can log a day even when you didn’t trade.",
-    shots: [
-      {
-        src: `${SCREENS}/journal-log.png`,
-        w: 1356,
-        h: 702,
-        full: `${SCREENS}/journal-log.png`,
-        alt: "A journal entry for a trade, a day watching or a day out of the market.",
-      },
-      {
-        src: `${SCREENS}/record.png`,
-        w: 749,
-        h: 702,
-        full: `${SCREENS}/record.png`,
-        alt: "A summary of earlier journal entries in the demo account.",
-      },
-    ],
+    phoneBody: "Record what you decided, even on days you sat out.",
+    alt: "A journal entry with choices for the decision, the plan and how it felt.",
+    desktop: { src: `${PRODUCT}/journal-desktop.png`, w: 1342, h: 718, css: 671 },
+    phone: { src: `${PRODUCT}/journal-phone.png`, w: 916, h: 842, css: 458 },
   },
 ];
 
-// A screen at the width it is shown, never the original. The original is
-// named in data-full and fetched only by the enlarge view.
-function Screen({ shot, paired }: { shot: Shot; paired: boolean }) {
-  const sizes = paired
-    ? "(max-width: 660px) 384px, (max-width: 790px) 58vw, 40vw"
-    : "(max-width: 660px) 384px, (max-width: 790px) 90vw, 62vw";
-  const { props } = getImageProps({ src: shot.src, width: shot.w, height: shot.h, alt: shot.alt, sizes, quality: 90, loading: "lazy" });
-  const phone = shot.phone
-    ? getImageProps({ src: shot.phone.src, width: shot.phone.w, height: shot.phone.h, alt: "", sizes: "384px", quality: 90 }).props.srcSet
-    : null;
+// The crop at the width it is shown. Phones get the app's phone layout,
+// wider screens its desktop layout. --w and --pw hold each card's real width
+// in the app, --ar and --par its shape. The page sets every width itself, so a
+// rendition the image service sends smaller than asked can never shrink it.
+function ProductCrop({ view, first }: { view: View; first: boolean }) {
+  const d = view.desktop;
+  const m = view.phone;
+  const wide = "(max-width: 985px) 92vw, 62vw";
+  // The site switches to its phone layout at 790 px, and so does the picture.
+  const { props } = getImageProps({ src: d.src, width: d.w, height: d.h, alt: view.alt, sizes: wide, quality: 90, loading: first ? "eager" : "lazy" });
+  const phone = getImageProps({ src: m.src, width: m.w, height: m.h, alt: "", sizes: "92vw", quality: 90 }).props.srcSet;
   return (
-    <picture>
-      {phone && <source media="(max-width: 660px)" srcSet={phone} sizes="384px" width={shot.phone!.w} height={shot.phone!.h} />}
+    <picture
+      style={
+        {
+          "--w": `${d.css}px`,
+          "--pw": `${m.css}px`,
+          "--ar": (d.w / d.h).toFixed(4),
+          "--par": (m.w / m.h).toFixed(4),
+          "--zw": `${Math.min(Math.round(d.css * 1.5), 1180)}px`,
+          "--pzw": `${Math.round(m.css * 1.35)}px`,
+        } as React.CSSProperties
+      }
+    >
+      <source media="(max-width: 790px)" srcSet={phone} sizes="92vw" width={m.w} height={m.h} />
       {/* The props come from next/image, alt included. */}
-      <img {...props} alt={shot.alt} data-full={shot.full} data-full-phone={shot.fullPhone} />
+      <img {...props} alt={view.alt} />
     </picture>
+  );
+}
+
+// One framing for a face, read by the grid and by the opened profile. The
+// rendition asked for is the tile's size times the crop's scale, so a face
+// drawn closer is still sharp.
+function Portrait({ p, at }: { p: Investor; at: "grid" | "profile" }) {
+  const { crop } = p.photo;
+  const s = crop.scale;
+  const sizes = at === "grid" ? `(max-width: 790px) ${Math.round(112 * s)}px, ${Math.round(300 * s)}px` : `${Math.round(78 * s)}px`;
+  return (
+    <Image
+      src={`/v2/portraits/${p.slug}.jpg`}
+      width={p.photo.w}
+      height={p.photo.h}
+      alt=""
+      sizes={sizes}
+      loading="lazy"
+      style={{ objectPosition: crop.focus, transformOrigin: crop.origin, scale: crop.scale }}
+    />
   );
 }
 
@@ -237,23 +220,23 @@ export default function HomePage() {
                   <br />
                   read for trading.
                 </h1>
-                <p className="lead">See how you handle risk and what might make you rethink a trade you felt sure of ten minutes ago.</p>
+                <p className="lead">
+                  <span className="wide-copy">See how you handle risk and what might make you rethink a trade you felt sure of ten minutes ago.</span>
+                  <span className="phone-copy">Ology uses financial astrology to explore how you handle risk and pressure when you trade.</span>
+                </p>
                 <div className="act">
                   <JoinCta location="hero" />
                   <a className="line" href="#inside">
                     See inside Ology
                   </a>
                 </div>
-                <small>
-                  Free beta <span>·</span> United States <span>·</span> Ages 18+
-                </small>
               </div>
 
               <div
                 className="specimen"
                 role="region"
                 aria-roledescription="carousel"
-                aria-label="Sample trader archetypes"
+                aria-label="Trader archetypes"
                 style={{ "--tone": first.color } as React.CSSProperties}
               >
                 <div className="stage">
@@ -278,10 +261,9 @@ export default function HomePage() {
                   <button
                     className="centerpiece"
                     type="button"
-                    aria-label={`Read the ${first.name} example. ${first.tagline}`}
+                    aria-label={`Open the ${first.name} reading. ${first.tagline}`}
                     aria-haspopup="dialog"
                   >
-                    <span className="eye">Sample archetype</span>
                     <span className="examples">
                       {ARCHETYPES.map((a, i) => (
                         <span
@@ -317,12 +299,6 @@ export default function HomePage() {
                   <button className="car-next" type="button" aria-label="Next archetype">
                     <Icon d="m9.5 5.5 6.5 6.5-6.5 6.5" sw={1.55} />
                   </button>
-                  <button className="auto-toggle" type="button" aria-label="Pause automatic archetype rotation" title="Pause">
-                    <Icon className="stop" size={19} sw={2} d="M9 6v12m6-12v12" />
-                    <svg className="go" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="m8 5 11 7-11 7Z" fill="currentColor" />
-                    </svg>
-                  </button>
                 </div>
                 <span className="sr" role="status" id="slideStatus"></span>
               </div>
@@ -356,18 +332,20 @@ export default function HomePage() {
                 <div key={v.name} className="panel" role="tabpanel" id={`panel${i}`} aria-labelledby={`tab${i}`} data-view={v.name} data-off={i !== 0 ? "" : undefined}>
                   <div className="explain">
                     <h3>{v.title}</h3>
-                    <p>{v.body}</p>
+                    <p className="wide-copy">{v.body}</p>
+                    <p className="phone-copy">{v.phoneBody}</p>
                     <button className="line enlarge" type="button" data-zoom={i} aria-haspopup="dialog">
                       <Icon d={ENLARGE} />
-                      Enlarge screen
+                      Enlarge preview
                     </button>
-                    <small>Demo account · Sample data</small>
                   </div>
-                  <button className="capture" type="button" aria-label={`Enlarge ${v.name} preview`} aria-haspopup="dialog" data-zoom={i}>
-                    <span className={`screen-set view${i}`}>
-                      {v.shots.map((s) => (
-                        <Screen key={s.src} shot={s} paired={v.shots.length > 1} />
-                      ))}
+                  <button className="product-view" type="button" aria-label={`Enlarge ${v.name} preview`} aria-haspopup="dialog" data-zoom={i}>
+                    <span className="stage-box">
+                      <ProductCrop view={v} first={i === 0} />
+                    </span>
+                    <span className="open-shot">
+                      <Icon d={ENLARGE} />
+                      Enlarge preview
                     </span>
                   </button>
                 </div>
@@ -380,7 +358,10 @@ export default function HomePage() {
               <div className="library-head">
                 <div>
                   <h2>Investor library</h2>
-                  <p>Choose a portrait to explore that investor’s archetype.</p>
+                  <p>
+                    <span className="wide-copy">Choose a portrait to explore that investor’s archetype.</span>
+                    <span className="phone-copy">Choose a portrait to see the investor’s archetype.</span>
+                  </p>
                 </div>
                 <div className="deskJoin">
                   <JoinCta location="library">Join to see the full library</JoinCta>
@@ -390,14 +371,7 @@ export default function HomePage() {
                 {INVESTORS.map((p, i) => (
                   <button key={p.slug} className="profile" type="button" data-person={i} aria-haspopup="dialog">
                     <span className="photo">
-                      <Image
-                        src={`/v2/people/${p.slug}.jpg`}
-                        width={512}
-                        height={512}
-                        alt=""
-                        sizes="(max-width: 790px) 46vw, 22vw"
-                        loading="lazy"
-                      />
+                      <Portrait p={p} at="grid" />
                     </span>
                     <span className="personName">
                       {p.name} <Icon size={19} d={OPEN} />
@@ -478,7 +452,6 @@ export default function HomePage() {
               <h2>Your own reading</h2>
               <p>Start with your birth date and birthplace. Add the time if you know it.</p>
               <JoinCta location="close" />
-              <small>Free beta · United States · Ages 18+</small>
             </div>
           </section>
         </main>
@@ -491,6 +464,10 @@ export default function HomePage() {
                 <img src={WORDMARK} alt="Ology" width={120} height={50} loading="lazy" />
               </Link>
               <nav aria-label="Footer">
+                {/* Stops the wheel and the page's other movement. Hidden when the device already asks for less motion. */}
+                <button type="button" className="motion-setting" aria-pressed="false">
+                  Reduce motion
+                </button>
                 <a href="mailto:hello@ologyapp.com">Contact</a>
                 <Link href="/privacy-policy" prefetch={false}>
                   Privacy
@@ -509,7 +486,7 @@ export default function HomePage() {
       <dialog id="archetypes" aria-labelledby="typesTitle">
         <button className="x" type="button" aria-label="Close"></button>
         <h2 id="typesTitle">Trader archetypes</h2>
-        <p>Choose from {ARCHETYPES.length} example readings.</p>
+        <p>Choose from {ARCHETYPES.length} readings.</p>
         <div className="alltypes">
           {ARCHETYPES.map((a, i) => (
             <button key={a.slug} className="pick" type="button" aria-pressed={i === 0} data-index={i}>
@@ -525,9 +502,9 @@ export default function HomePage() {
         </div>
       </dialog>
 
-      <dialog id="reading" aria-label={`Sample archetype, ${first.name}`}>
+      <dialog id="reading" aria-label={`${first.name} reading`}>
         <button className="x" type="button" aria-label="Close"></button>
-        <p className="label">Sample archetype</p>
+        <p className="label">Trader archetype</p>
         {ARCHETYPES.map((a, i) => (
           <article key={a.slug} data-reading={i} data-off={i !== 0 ? "" : undefined}>
             <h2>{a.name}</h2>
@@ -545,14 +522,16 @@ export default function HomePage() {
         </div>
       </dialog>
 
-      <dialog id="person" aria-label={`Investor example, ${INVESTORS[0].name}`}>
+      <dialog id="person" aria-label={`Investor reading, ${INVESTORS[0].name}`}>
         <button className="x" type="button" aria-label="Close"></button>
         {INVESTORS.map((p, i) => {
           const a = ARCHETYPES.find((x) => x.name === p.archetype)!;
           return (
             <article key={p.slug} data-person-panel={i} data-name={p.name} data-color={a.color} data-off={i !== 0 ? "" : undefined}>
               <div className="profile-top">
-                <Image src={`/v2/people/${p.slug}.jpg`} width={88} height={88} alt="" sizes="88px" loading="lazy" />
+                <span className="profile-photo">
+                  <Portrait p={p} at="profile" />
+                </span>
                 <div>
                   <h2>{p.name}</h2>
                   <p>{p.company}</p>
@@ -609,22 +588,20 @@ export default function HomePage() {
         <p>Portraits appear in monochrome with a responsive crop. The licenses linked above apply to the individual portraits, including the changes shown here.</p>
       </dialog>
 
+      {/* The same crop, larger. The caption says whose account it is. */}
       <dialog id="zoom" aria-labelledby="zTitle">
         <div className="zoomTools">
           <h2 id="zTitle">Inside Ology</h2>
-          <button id="magnify" type="button" aria-pressed="false">
-            Zoom in
-          </button>
           <button className="x" type="button" aria-label="Close"></button>
         </div>
-        <div className="pan" role="region" aria-label="Scrollable product preview" tabIndex={0}></div>
-        <small>Ology · Demo account · Sample data</small>
+        <div className="preview-area" role="region" aria-label="Product preview. Press Enter to step closer." tabIndex={0}></div>
+        <small>Ology · Demo account</small>
       </dialog>
 
       {/* With scripts off the tabs cannot turn, so every view and every reading is laid open.
           data-off, in place of the hidden attribute, is what lets this style win. */}
       <noscript>
-        <style>{`.o2 .panel[data-off][data-off]{display:grid}.o2 .auto-toggle,.o2 .controls,.o2 .enlarge,.o2 .read{display:none!important}.o2 dialog#reading{display:block;position:static;margin:0 auto 4rem;max-height:none}.o2 dialog#reading article[data-off][data-off]{display:block;margin-top:2.5rem}.o2 dialog#reading .x,.o2 dialog#reading [data-browse]{display:none}`}</style>
+        <style>{`.o2 .panel[data-off][data-off]{display:grid}.o2 .motion-setting,.o2 .controls,.o2 .enlarge,.o2 .open-shot,.o2 .read{display:none!important}.o2 .product-view{cursor:default}.o2 dialog#reading{display:block;position:static;margin:0 auto 4rem;max-height:none}.o2 dialog#reading article[data-off][data-off]{display:block;margin-top:2.5rem}.o2 dialog#reading .x,.o2 dialog#reading [data-browse]{display:none}`}</style>
       </noscript>
     </div>
   );
