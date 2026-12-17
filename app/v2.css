@@ -1064,8 +1064,10 @@ nav a:after{left:6px;width:calc(100% - 12px)}
 .motion-setting[hidden]{display:none}
 &[data-still] .aura,&[data-still] .example,&[data-still] .travel,&[data-still] .trace,&[data-still] .etch{transition:none}
 
-/* One framing for each face, the same in the grid and in the opened profile. */
-.photo img{aspect-ratio:1 / 1.06;object-fit:cover}
+/* Each face is framed for its shape. The tile reads crop, every circle reads round, and both put the eyes on the same line. */
+.photo img{aspect-ratio:1 / 1.06;object-fit:cover;object-position:var(--fp);transform-origin:var(--fo);scale:var(--fs)}
+.profile-photo img{object-position:var(--rp);transform-origin:var(--ro);scale:var(--rs)}
+@media(max-width:790px){#library .photo img{object-position:var(--rp);transform-origin:var(--ro);scale:var(--rs)}}
 .profile:hover .photo img,.profile:focus-visible .photo img{transform:none;filter:grayscale(.18) brightness(1)}
 .profile-photo{display:block;flex:none;width:78px;height:78px;border-radius:50%;overflow:hidden;isolation:isolate;background:#131a2c}
 .profile-top .profile-photo img{display:block;width:100%;height:100%;border-radius:0;object-fit:cover;filter:grayscale(1) brightness(.94)}

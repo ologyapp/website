@@ -9,9 +9,10 @@
 // If nothing qualifies, the week is skipped and the page stays as it is.
 //
 // `live` is what the page shows. Nothing writes to it but a person. The
-// weekly run (npm run featured) only prints a proposal and fills `proposal`
-// when asked with --write. Publishing is a pull request Christina approves,
-// and going back is restoring the previous `live` line.
+// weekly run (npm run featured) only prints a proposal and never writes a
+// file. A person copies an approved proposal into `proposal` and `live` in
+// a pull request Christina approves, and going back is restoring the
+// previous `live` line.
 
 export type Evidence = { title: string; publisher: string; url: string; date: string };
 

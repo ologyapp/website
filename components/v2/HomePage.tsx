@@ -142,13 +142,14 @@ function ProductCrop({ view, first }: { view: View; first: boolean }) {
   );
 }
 
-// One framing for a face, read by the grid and by the opened profile. The
-// rendition asked for is the tile's size times the crop's scale, so a face
-// drawn closer is still sharp.
+// A face framed for the tile (crop) and for the circle (round), read by the
+// grid and by the opened profile. The stylesheet picks the framing for the
+// shape on screen. The rendition asked for is the shape's size times its
+// scale, so a face drawn closer is still sharp.
 function Portrait({ p, at }: { p: Investor; at: "grid" | "profile" }) {
-  const { crop } = p.photo;
-  const s = crop.scale;
-  const sizes = at === "grid" ? `(max-width: 790px) ${Math.round(112 * s)}px, ${Math.round(300 * s)}px` : `${Math.round(78 * s)}px`;
+  const { crop, round } = p.photo;
+  const sizes = at === "grid" ? `(max-width: 790px) ${Math.round(112 * round.scale)}px, ${Math.round(300 * crop.scale)}px` : `${Math.round(78 * round.scale)}px`;
+  const framing = { "--fp": crop.focus, "--fo": crop.origin, "--fs": crop.scale, "--rp": round.focus, "--ro": round.origin, "--rs": round.scale } as React.CSSProperties;
   return (
     <Image
       src={`/v2/portraits/${p.slug}.jpg`}
@@ -157,7 +158,7 @@ function Portrait({ p, at }: { p: Investor; at: "grid" | "profile" }) {
       alt=""
       sizes={sizes}
       loading="lazy"
-      style={{ objectPosition: crop.focus, transformOrigin: crop.origin, scale: crop.scale }}
+      style={framing}
     />
   );
 }

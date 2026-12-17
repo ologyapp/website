@@ -7,20 +7,23 @@
 //
 // The portraits are the files in public/v2/portraits, with the credits
 // Christina supplied on Dec 17 (PORTRAITS.md in the round 1 feedback). Each
-// is shown in monochrome. `crop` is the one place a face is framed, and the
-// grid and the opened profile both read it, so a face sits the same in both.
+// is shown in monochrome. `crop` frames the face in the grid tile on wider
+// screens and `round` frames it in every circle, the phone grid and the
+// opened profile, so a face sits the same in both shapes.
 //
-// The four framings were solved together (Dec 17, round 2) from each file's
-// eye centre and eye-to-chin distance, so the eyes share one line at 34
-// percent of the tile and the faces share one size. Graham's head meets the
-// top of his 1950 photograph, so his face is drawn about a sixth larger to
-// reach the same eye line. His 485 by 600 file is never enlarged into a new
+// The framings were solved together (Dec 17, round 2) from each file's eye
+// centre and eye-to-chin distance, so the eyes share one line at 34 percent
+// of the tile or circle and the faces share one size. Graham's head meets the
+// top of his 1950 photograph, so his face is drawn about a sixth larger in
+// the tile and a tenth larger in the circle to reach the same eye line. His 485 by 600 file is never enlarged into a new
 // file. At the widest grid it shows about 285 of its pixels across a tile
 // 284 pixels wide.
 //
 // Which four show is decided in lib/featuredInvestors.ts.
 
 import { FEATURED } from "./featuredInvestors";
+
+export type Framing = { focus: string; origin: string; scale: number };
 
 export type Investor = {
   slug: string;
@@ -33,8 +36,10 @@ export type Investor = {
     /** The file in public/v2/portraits and its real size. */
     w: number;
     h: number;
-    /** object-position, transform-origin and scale. One framing for every size. */
-    crop: { focus: string; origin: string; scale: number };
+    /** object-position, transform-origin and scale for the 1 by 1.06 grid tile. */
+    crop: Framing;
+    /** The same face in a circle, for the phone grid and the opened profile. */
+    round: Framing;
     credit: string;
     source: string;
     edits: string;
@@ -56,6 +61,7 @@ export const INVESTOR_POOL: Investor[] = [
       w: 1445,
       h: 1790,
       crop: { focus: "50% 50%", origin: "61.5% 20.7%", scale: 1.935 },
+      round: { focus: "50% 43.1%", origin: "61.5% 21.3%", scale: 1.935 },
       credit: "Caroline Wood",
       source: "https://commons.wikimedia.org/wiki/File:Cathie_Wood_ARK_Invest_Photo.jpg",
       edits: "Responsive crop.",
@@ -74,6 +80,7 @@ export const INVESTOR_POOL: Investor[] = [
       w: 485,
       h: 600,
       crop: { focus: "50% 0%", origin: "43% 0%", scale: 1.704 },
+      round: { focus: "50% 0%", origin: "42.3% 0%", scale: 1.607 },
       credit: "an unknown photographer",
       source: "https://commons.wikimedia.org/wiki/File:Benjamin_Graham_%281894-1976%29_portrait_on_23_March_1950.jpg",
       edits: "Responsive crop.",
@@ -92,6 +99,7 @@ export const INVESTOR_POOL: Investor[] = [
       w: 3840,
       h: 2561,
       crop: { focus: "51.9% 50%", origin: "50% 5.8%", scale: 1.287 },
+      round: { focus: "52.2% 50%", origin: "50% 10.4%", scale: 1.365 },
       credit: "Gage Skidmore",
       source: "https://commons.wikimedia.org/wiki/File:Michael_Saylor_%2854559554574%29.jpg",
       edits: "Responsive crop.",
@@ -110,6 +118,7 @@ export const INVESTOR_POOL: Investor[] = [
       w: 2375,
       h: 3166,
       crop: { focus: "50% 27.6%", origin: "6.5% 50%", scale: 1.155 },
+      round: { focus: "50% 29.1%", origin: "6.5% 50%", scale: 1.155 },
       credit: "Anders Eidesvik",
       source: "https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_010.jpg",
       edits: "Responsive crop.",
