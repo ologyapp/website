@@ -118,10 +118,12 @@ const VIEWS: View[] = [
 function ProductCrop({ view, first }: { view: View; first: boolean }) {
   const d = view.desktop;
   const m = view.phone;
-  const wide = "(max-width: 985px) 92vw, 62vw";
-  // The site switches to its phone layout at 790 px, and so does the picture.
+  const wide = "(max-width: 1180px) 92vw, 62vw";
+  const narrow = `min(92vw, ${m.css}px)`;
+  // Up to 985 px wide the page shows the app's phone layout, which fits there
+  // at the app's own size. Wider, it shows the app's desktop layout.
   const { props } = getImageProps({ src: d.src, width: d.w, height: d.h, alt: view.alt, sizes: wide, quality: 90, loading: first ? "eager" : "lazy" });
-  const phone = getImageProps({ src: m.src, width: m.w, height: m.h, alt: "", sizes: "92vw", quality: 90 }).props.srcSet;
+  const phone = getImageProps({ src: m.src, width: m.w, height: m.h, alt: "", sizes: narrow, quality: 90 }).props.srcSet;
   return (
     <picture
       style={
@@ -135,7 +137,7 @@ function ProductCrop({ view, first }: { view: View; first: boolean }) {
         } as React.CSSProperties
       }
     >
-      <source media="(max-width: 790px)" srcSet={phone} sizes="92vw" width={m.w} height={m.h} />
+      <source media="(max-width: 985px)" srcSet={phone} sizes={narrow} width={m.w} height={m.h} />
       {/* The props come from next/image, alt included. */}
       <img {...props} alt={view.alt} />
     </picture>

@@ -1013,12 +1013,19 @@ nav a:after{left:6px;width:calc(100% - 12px)}
  #inside .explain h3{max-width:none}
  .stage-box{height:auto}
 }
+/* Stacked, the sentence sits on the same centre line as the card under it, as on a phone. */
+@media(min-width:791px) and (max-width:1180px){
+ #inside .panel{row-gap:22px}
+ #inside .explain{display:grid;justify-items:center;text-align:center;justify-self:stretch}
+ #inside .explain p{margin-inline:auto;text-wrap:balance}
+}
 @media(max-width:790px){
  .product-view .open-shot{display:flex;gap:7px;justify-content:center;align-items:center;min-height:44px;margin-top:12px;font-size:.875rem;font-weight:500;color:var(--blue)}
  .open-shot svg{width:15px;height:15px}
  #inside .explain .enlarge{display:none}
 }
-@media(max-width:790px){
+/* The app's phone layout, up to 985 px. */
+@media(max-width:985px){
  .stage-box{place-items:start center}
  .product-view picture{align-items:flex-start;height:auto}
  .product-view img{width:min(100%,var(--pw));aspect-ratio:var(--par);filter:drop-shadow(0 20px 26px #04070ea8) drop-shadow(0 2px 5px #04070e66)}
@@ -1042,7 +1049,7 @@ nav a:after{left:6px;width:calc(100% - 12px)}
 #zoom .preview-area.closer{cursor:zoom-out;place-items:start}
 #zoom .preview-area.closer img{max-width:none;max-height:none;width:calc(var(--zw)*1.45)}
 #zoom small{display:block;font-size:.82rem;line-height:1.4;color:var(--muted);margin:0}
-@media(max-width:790px){
+@media(max-width:985px){
  #zoom{width:min(94vw,var(--pzw,620px))}
  #zoom .zoomTools h2{font-size:1rem}
  #zoom .preview-area{place-items:start center;max-height:calc(96dvh - 92px);scrollbar-width:none}
@@ -1057,7 +1064,7 @@ nav a:after{left:6px;width:calc(100% - 12px)}
  #zoom .zoomTools{grid-area:1/2;flex-direction:column-reverse;align-items:flex-start;max-width:120px}
  #zoom small{grid-area:2/2;max-width:125px;text-align:left}
 }
-@media(max-height:430px) and (max-width:790px){
+@media(max-height:430px) and (max-width:985px){
  #zoom .preview-area img{width:min(100%,calc(90dvh * var(--par)))}
 }
 
