@@ -62,11 +62,14 @@ ok("the reel and its player are out of the site", !fs.existsSync(path.join(root,
 // page. Five assertions about them are retired. The v2 menu is asserted in
 // their place, and the header of Privacy and Terms follows it.
 const inPage = [...page.matchAll(/<a href="#(\w+)"/g)].map((m) => m[1]);
-ok("the home menu lists Inside Ology, Archetypes, Investor library, Financial astrology and FAQ", ["inside", "archetypes", "library", "faq"].every((id) => inPage.includes(id)) && /<Link href="\/financial-astrology">Financial astrology<\/Link>/.test(page));
-ok("every in-page menu link has a section or a dialog to land on", [...new Set(inPage)].every((id) => page.includes(`id="${id}"`)), inPage);
+// OLG-555 (Dec 18). The menu is one list, used by the bar and by the phone
+// menu. Archetypes now opens the directory page.
+const nav = [...page.matchAll(/\{ href: "([^"]+)", label: "([^"]+)" \}/g)].map((m) => `${m[2]}>${m[1]}`);
+ok("the home menu lists Inside Ology, Archetypes, Investor library, Financial astrology and FAQ", nav.join() === "Inside Ology>#inside,Archetypes>/archetypes,Investor library>#library,Financial astrology>/financial-astrology,FAQ>#faq", nav);
+ok("every in-page menu link has a section to land on", [...nav.map((n) => n.split(">")[1]).filter((h) => h.startsWith("#")).map((h) => h.slice(1)), ...inPage].every((id) => page.includes(`id="${id}"`)), inPage);
 const menus = [...header.matchAll(/\{ label: "([\w ]+)", id: "(\w+)" \}/g)].map((m) => m[2]);
 ok("the header of Privacy and Terms links only to sections the home page has", menus.length === 3 && menus.every((id) => page.includes(`id="${id}"`)), menus);
-ok("eight ways in on the home page, two in the header of the other pages", (page.match(/<JoinCta /g) ?? []).length === 8 && (header.match(/<JoinLink /g) ?? []).length === 2);
+ok("six ways in on the home page and one in its shared closing, two in the old header", (page.match(/<JoinCta /g) ?? []).length === 6 && (header.match(/<JoinLink /g) ?? []).length === 2);
 
 console.log(failed === 0 ? "\nall passed" : `\n${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

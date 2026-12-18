@@ -84,3 +84,31 @@ export function JournalIcon() {
     </svg>
   );
 }
+
+// OLG-555. The marks the final design adds.
+export const CLOSE = "M6 6l12 12M18 6 6 18";
+export const PLUS = "M12 5v14M5 12h14";
+export const EXPAND = "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5";
+
+/** The four dots beside Browse archetypes. */
+export function BrowseIcon() {
+  return (
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="6.75" cy="6.75" r="2.75" />
+      <circle cx="17.25" cy="6.75" r="2.75" />
+      <circle cx="6.75" cy="17.25" r="2.75" />
+      <circle cx="17.25" cy="17.25" r="2.75" />
+    </svg>
+  );
+}
+
+/** The orbit of Ology Intelligence. A ring, its tilted path and one body on it. */
+export function OrbitIcon({ size = 25 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
+      <circle cx="12" cy="12" r="4.6" />
+      <ellipse cx="12" cy="12" rx="10.4" ry="4.1" transform="rotate(-32 12 12)" />
+      <circle cx="19.6" cy="6.5" r="1.25" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

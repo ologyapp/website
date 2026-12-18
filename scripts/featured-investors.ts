@@ -27,8 +27,8 @@ export function judge(c: Candidate, now: Date) {
   const inPool = INVESTOR_POOL.find((p) => p.slug === c.slug);
   if (!c.archetypeApproved) reasons.push("no approved archetype on record for the public page");
   if (!inPool) reasons.push("no public example in lib/investors.ts");
-  const file = path.join(process.cwd(), "public/v2/portraits", `${c.slug}.jpg`);
-  if (!fs.existsSync(file)) reasons.push("no cleared portrait in public/v2/portraits");
+  const file = path.join(process.cwd(), "public/v2/library", `${c.slug}.jpg`);
+  if (!fs.existsSync(file)) reasons.push("no cleared portrait in public/v2/library");
   if (inPool && !(inPool.photo.credit && inPool.photo.source && inPool.photo.license)) reasons.push("portrait credit, source or licence missing");
   const fresh = (c.evidence ?? []).filter((e) => {
     const age = (now.getTime() - new Date(e.date).getTime()) / DAY;

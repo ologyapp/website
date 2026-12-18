@@ -91,7 +91,10 @@ ok("the baseline form is untouched in what it sends", /1cf0462f-7910-44d1-98d1-f
 // library twice (desktop and phone), the close, and the three dialogs. Each
 // is JoinCta, which is JoinLink with a press count and nothing else.
 const cta = bare(read("components/v2/JoinCta.tsx"));
-ok("every way in on the home page is the one link", (page.match(/<JoinCta /g) ?? []).length === 8 && /<JoinLink\b/.test(cta) && !/href=|joinHref|utm_/.test(cta) && !/href="#perform"/.test(page));
+// OLG-555 (Dec 18). Six on the home page itself, the bar of the opening, the
+// library, the phone menu and the three dialogs, and a seventh in the closing
+// invitation every page shares (components/v2/parts.tsx).
+ok("every way in on the home page is the one link", (page.match(/<JoinCta /g) ?? []).length === 6 && /<JoinCta location=\{location\} className="glass" \/>/.test(bare(read("components/v2/parts.tsx"))) && /<JoinLink\b/.test(cta) && !/href=|joinHref|utm_/.test(cta) && !/href="#perform"/.test(page));
 const header = bare(read("components/SiteHeader.tsx"));
 ok("and in the header of the other pages", (header.match(/<JoinLink /g) ?? []).length === 2 && !/href="\/#perform"[^>]*>\s*Apply/.test(header));
 // OLG-545 (Dec 17). The capture runs on the guide as well, so a visitor who

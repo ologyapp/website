@@ -1,10 +1,11 @@
-// OLG-545. The v2 home page, carried from the approved interactive design
-// (Ology_Website_v2.html, Dec 17) into the site's own framework.
+// OLG-555. The home page of the consolidated public site, carried from the
+// Figma final website page (Dec 18, 2026) into the site's own framework.
 //
-// Everything a visitor or a crawler reads is written here on the server,
-// all fifteen archetype readings, the five product views, the four investor
-// readings and the six questions. The script (components/v2/Enhance.tsx)
-// only adds movement and opens what is already on the page.
+// Everything a visitor or a crawler reads is written here on the server, all
+// fifteen archetype readings, the five product views, the illustrative
+// exchange, the three investor readings and the six questions. The script
+// (components/v2/Enhance.tsx) only adds movement and opens what is already on
+// the page. Headings are type, Recoleta and Satoshi, never outlines.
 
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
@@ -14,31 +15,36 @@ import { faqsList } from "@/lib/faqs";
 import { SIGNIN_URL } from "@/lib/site";
 import { WHEEL_SVG } from "./art";
 import JoinCta from "./JoinCta";
+import { Invite, MARK, Question, SiteFooter, Wordmark } from "./parts";
 import {
   ARROW_RIGHT,
+  BrowseIcon,
   CHEVRON_LEFT,
   CHEVRON_RIGHT,
+  CLOSE,
   DailyIcon,
-  ENLARGE,
+  EXPAND,
   Icon,
   JournalIcon,
   OPEN,
   ObservatoryIcon,
+  OrbitIcon,
   TradeDnaIcon,
   WeekIcon,
 } from "./icons";
 
-const WORDMARK = "/v2/brand/ology-wordmark-inverse-lunar-haze.svg";
-const MARK = "/v2/brand/ology-mark-inverse-lunar-haze.svg";
 const PRODUCT = "/v2/product";
 
 // Inside Ology. One crop per view per layout, each taken from the live beta
-// (beta.ologyapp.com) in the Jordan demonstration account on Dec 17, 2026,
-// at the app's real desktop and phone layouts. Each file is one whole card
-// with its own edge and nothing redrawn. `css` is the card's width in the
-// app, so the page never shows it larger than the app does. These ten files
-// are the only product pictures in public/. The enlarged view shows the
-// same file and nothing more. Sources are listed in the build record.
+// (beta.ologyapp.com) in the Jordan demonstration account. Each file is one
+// whole card with its own edge and nothing redrawn, so the type in it is the
+// app's own. The desktop five were taken on Dec 18, 2026 with the card at
+// 776 px, the width the page shows it, so the picture and the row of tabs
+// above it share one width and the picture is shown at the app's own size.
+// The phone five are the Dec 17 crops at the app's phone layout. `css` is the
+// card's width in the app. The desktop five sit in their own folder so no
+// cache can hand back an older picture under the same address. These ten
+// files are the only product pictures in public/. The enlarged view shows the same file and nothing more.
 type Crop = { src: string; w: number; h: number; css: number };
 
 type View = {
@@ -62,8 +68,8 @@ const VIEWS: View[] = [
     body: "Start with the day’s reading for your chart. The row beneath it shows which of your five Trade DNA dimensions are heightened today.",
     phoneBody: "Start with the day’s reading for your chart.",
     alt: "Today’s reading in the Observatory, with five Trade DNA markers beneath it.",
-    desktop: { src: `${PRODUCT}/observatory-desktop.png`, w: 1342, h: 808, css: 671 },
-    phone: { src: `${PRODUCT}/observatory-phone.png`, w: 916, h: 1174, css: 458 },
+    desktop: { src: `${PRODUCT}/desktop/observatory.png`, w: 1433, h: 838, css: 776 },
+    phone: { src: `${PRODUCT}/phone/observatory.png`, w: 916, h: 1174, css: 458 },
   },
   {
     name: "Trade DNA",
@@ -71,10 +77,10 @@ const VIEWS: View[] = [
     icon: <TradeDnaIcon />,
     title: "Under pressure",
     body: "Two traders can share an archetype and handle pressure very differently. Trade DNA goes into the details of your own reading.",
-    phoneBody: "Explore how you handle risk, pressure and conviction.",
+    phoneBody: "See how you approach risk, pressure and conviction.",
     alt: "A trader’s five Trade DNA dimensions, Risk, Pressure, Conviction, Discipline and Horizon.",
-    desktop: { src: `${PRODUCT}/trade-dna-desktop.png`, w: 2116, h: 1082, css: 1058 },
-    phone: { src: `${PRODUCT}/trade-dna-phone.png`, w: 864, h: 1390, css: 457 },
+    desktop: { src: `${PRODUCT}/desktop/trade-dna.png`, w: 1191, h: 1008, css: 776 },
+    phone: { src: `${PRODUCT}/phone/trade-dna.png`, w: 864, h: 1390, css: 457 },
   },
   {
     name: "Weekly climate",
@@ -82,21 +88,21 @@ const VIEWS: View[] = [
     icon: <WeekIcon />,
     title: "The week ahead",
     body: "Look through the week’s planetary events. Open a day to see the times and which parts of your Trade DNA come up.",
-    phoneBody: "See the week’s planetary events, day by day.",
+    phoneBody: "See the timing windows for the week ahead.",
     alt: "A week of planetary events in Weekly climate.",
-    desktop: { src: `${PRODUCT}/weekly-climate-desktop.png`, w: 1342, h: 932, css: 671 },
-    phone: { src: `${PRODUCT}/weekly-climate-phone.png`, w: 916, h: 866, css: 458 },
+    desktop: { src: `${PRODUCT}/desktop/weekly-climate.png`, w: 1552, h: 756, css: 776 },
+    phone: { src: `${PRODUCT}/phone/weekly-climate.png`, w: 916, h: 866, css: 458 },
   },
   {
     name: "Daily Insight",
     compact: "Daily",
     icon: <DailyIcon />,
     title: "Days like today",
-    body: "Look back at days with similar conditions. See what the sky did, what the market did and what you recorded at the time.",
-    phoneBody: "See what the market did on days like today.",
+    body: "Look back at days with similar conditions. See what the market did and what you recorded in your journal at the time.",
+    phoneBody: "Read today’s conditions alongside your trading tendencies.",
     alt: "Days like today in Daily Insight, with what the sky did and what the market did.",
-    desktop: { src: `${PRODUCT}/daily-insight-desktop.png`, w: 2116, h: 1136, css: 1058 },
-    phone: { src: `${PRODUCT}/daily-insight-phone.png`, w: 916, h: 1664, css: 458 },
+    desktop: { src: `${PRODUCT}/desktop/daily-insight.png`, w: 1088, h: 1104, css: 776 },
+    phone: { src: `${PRODUCT}/phone/daily-insight.png`, w: 916, h: 1664, css: 458 },
   },
   {
     name: "Journal",
@@ -104,63 +110,60 @@ const VIEWS: View[] = [
     icon: <JournalIcon />,
     title: "The days you stayed out count, too.",
     body: "Record what you decided, how you felt and whether you followed your plan. You can log a day even when you didn’t trade.",
-    phoneBody: "Record what you decided, even on days you sat out.",
+    phoneBody: "Record what you did, how you felt and whether you followed your plan.",
     alt: "A journal entry with choices for the decision, the plan and how it felt.",
-    desktop: { src: `${PRODUCT}/journal-desktop.png`, w: 1342, h: 718, css: 671 },
-    phone: { src: `${PRODUCT}/journal-phone.png`, w: 916, h: 842, css: 458 },
+    desktop: { src: `${PRODUCT}/desktop/journal.png`, w: 1486, h: 808, css: 776 },
+    phone: { src: `${PRODUCT}/phone/journal.png`, w: 916, h: 842, css: 458 },
   },
 ];
 
+// The frame every desktop crop sits in, the size the design gives it.
+const STAGE = { w: 776, h: 452 };
+
 // The crop at the width it is shown. Phones get the app's phone layout,
-// wider screens its desktop layout. --w and --pw hold each card's real width
-// in the app, --ar and --par its shape. The page sets every width itself, so a
-// rendition the image service sends smaller than asked can never shrink it.
+// wider screens its desktop card. --ar and --par hold each card's shape, so
+// the space is kept before the picture arrives. A desktop card taller than
+// the frame is shown from its top and fades out at the foot; the enlarged
+// view shows all of it.
 function ProductCrop({ view, first }: { view: View; first: boolean }) {
   const d = view.desktop;
   const m = view.phone;
-  const wide = "(max-width: 1180px) 92vw, 62vw";
+  const wide = "(max-width: 1239px) min(92vw, 776px), 776px";
   const narrow = `min(92vw, ${m.css}px)`;
-  // Up to 985 px wide the page shows the app's phone layout, which fits there
-  // at the app's own size. Wider, it shows the app's desktop layout.
   const { props } = getImageProps({ src: d.src, width: d.w, height: d.h, alt: view.alt, sizes: wide, quality: 90, loading: first ? "eager" : "lazy" });
   const phone = getImageProps({ src: m.src, width: m.w, height: m.h, alt: "", sizes: narrow, quality: 90 }).props.srcSet;
+  const shown = (d.h / d.w) * STAGE.w;
   return (
     <picture
+      data-tall={shown > STAGE.h + 2 ? "" : undefined}
       style={
         {
-          "--w": `${d.css}px`,
-          "--pw": `${m.css}px`,
           "--ar": (d.w / d.h).toFixed(4),
           "--par": (m.w / m.h).toFixed(4),
-          "--zw": `${Math.min(Math.round(d.css * 1.5), 1180)}px`,
+          "--pw": `${m.css}px`,
+          "--zw": `${Math.round(d.css * 1.5)}px`,
           "--pzw": `${Math.round(m.css * 1.35)}px`,
         } as React.CSSProperties
       }
     >
-      <source media="(max-width: 985px)" srcSet={phone} sizes={narrow} width={m.w} height={m.h} />
+      <source media="(max-width: 859px)" srcSet={phone} sizes={narrow} width={m.w} height={m.h} />
       {/* The props come from next/image, alt included. */}
       <img {...props} alt={view.alt} />
     </picture>
   );
 }
 
-// A face framed for the tile (crop) and for the circle (round), read by the
-// grid and by the opened profile. The stylesheet picks the framing for the
-// shape on screen. The rendition asked for is the shape's size times its
-// scale, so a face drawn closer is still sharp.
+// A library portrait. One square file serves the tile, the circle in the
+// phone list and the circle in the opened profile.
 function Portrait({ p, at }: { p: Investor; at: "grid" | "profile" }) {
-  const { crop, round } = p.photo;
-  const sizes = at === "grid" ? `(max-width: 790px) ${Math.round(112 * round.scale)}px, ${Math.round(300 * crop.scale)}px` : `${Math.round(78 * round.scale)}px`;
-  const framing = { "--fp": crop.focus, "--fo": crop.origin, "--fs": crop.scale, "--rp": round.focus, "--ro": round.origin, "--rs": round.scale } as React.CSSProperties;
   return (
     <Image
-      src={`/v2/portraits/${p.slug}.jpg`}
-      width={p.photo.w}
-      height={p.photo.h}
+      src={`/v2/library/${p.slug}.jpg`}
+      width={p.photo.size}
+      height={p.photo.size}
       alt=""
-      sizes={sizes}
+      sizes={at === "grid" ? "(max-width: 859px) 74px, 240px" : "78px"}
       loading="lazy"
-      style={framing}
     />
   );
 }
@@ -176,6 +179,28 @@ const br = (name: string) => {
   );
 };
 
+const NAV = [
+  { href: "#inside", label: "Inside Ology" },
+  { href: "/archetypes", label: "Archetypes" },
+  { href: "#library", label: "Investor library" },
+  { href: "/financial-astrology", label: "Financial astrology" },
+  { href: "#faq", label: "FAQ" },
+];
+
+function NavLink({ href, label, children }: { href: string; label: string; children?: React.ReactNode }) {
+  return href.startsWith("#") ? (
+    <a href={href}>
+      {label}
+      {children}
+    </a>
+  ) : (
+    <Link href={href}>
+      {label}
+      {children}
+    </Link>
+  );
+}
+
 export default function HomePage() {
   const first = ARCHETYPES[0];
   return (
@@ -184,52 +209,39 @@ export default function HomePage() {
         Skip to content
       </a>
       <div id="home">
-        <header className="wrap">
-          <Link className="logo" href="/" aria-label="Ology home" prefetch={false}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- the official SVG, served as it is */}
-            <img src={WORDMARK} width={128} height={53} alt="Ology" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="mark" src={MARK} width={42} height={42} alt="" />
-          </Link>
-          <nav aria-label="Main" id="nav">
-            <a href="#inside">Inside Ology</a>
-            <a href="#archetypes" data-browse aria-haspopup="dialog">
-              Archetypes
-            </a>
-            <a href="#library">Investor library</a>
-            <Link href="/financial-astrology">Financial astrology</Link>
-            <a href="#faq">FAQ</a>
-            <a className="menu-login" href={SIGNIN_URL}>
+        <header className="top">
+          <div className="wrap bar">
+            <Link className="logo" href="/" aria-label="Ology home" prefetch={false}>
+              <Wordmark w={118} h={49} />
+            </Link>
+            <nav aria-label="Main" className="links">
+              {NAV.map((n) => (
+                <NavLink key={n.href} {...n} />
+              ))}
+            </nav>
+            <a className="glass small sign-in" href={SIGNIN_URL}>
               Sign in
             </a>
-          </nav>
-          <a className="sign-in" href={SIGNIN_URL}>
-            Sign in
-          </a>
-          <JoinCta location="header" />
-          <button id="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu">
-            <i></i>
-            <i></i>
-          </button>
+            <button className="menu-button" type="button" aria-haspopup="dialog" aria-controls="menu" aria-label="Menu" data-open-menu>
+              <i></i>
+              <i></i>
+              <i></i>
+            </button>
+          </div>
         </header>
 
         <main id="main">
           <section className="hero" aria-label="Your trader archetype">
             <div className="wrap opening">
               <div className="intro">
-                <p className="label">Financial astrology for traders</p>
+                <p className="eyebrow">Financial astrology for traders</p>
                 <h1>
-                  Your birth chart,
-                  <br />
-                  read for trading.
+                  You chart the market. <span>Now chart yourself.</span>
                 </h1>
-                <p className="lead">
-                  <span className="wide-copy">See how you handle risk and what might make you rethink a trade you felt sure of ten minutes ago.</span>
-                  <span className="phone-copy">Ology uses financial astrology to explore how you handle risk and pressure when you trade.</span>
-                </p>
+                <p className="lead">Ology connects your birth chart, market conditions and trading journal to reveal how you make decisions under pressure.</p>
                 <div className="act">
-                  <JoinCta location="hero" />
-                  <a className="line" href="#inside">
+                  <JoinCta location="hero" className="glass" />
+                  <a className="text-link" href="#inside">
                     See inside Ology
                   </a>
                 </div>
@@ -264,7 +276,7 @@ export default function HomePage() {
                   <button
                     className="centerpiece"
                     type="button"
-                    aria-label={`Open the ${first.name} reading. ${first.tagline}`}
+                    aria-label={`View the ${first.name} reading. ${first.tagline}`}
                     aria-haspopup="dialog"
                   >
                     <span className="examples">
@@ -288,19 +300,14 @@ export default function HomePage() {
                 </div>
                 <div className="controls">
                   <button className="car-prev" type="button" aria-label="Previous archetype">
-                    <Icon d="M14.5 5.5 8 12l6.5 6.5" sw={1.55} />
+                    <Icon d={CHEVRON_LEFT} size={19} sw={1.5} />
                   </button>
                   <button className="browse" type="button" data-browse aria-haspopup="dialog">
-                    <Icon size={19}>
-                      <circle cx="6.75" cy="6.75" r="2.75" />
-                      <circle cx="17.25" cy="17.25" r="2.75" />
-                      <circle cx="6.75" cy="17.25" r="2.75" />
-                      <circle cx="17.25" cy="6.75" r="2.75" />
-                    </Icon>{" "}
+                    <BrowseIcon />
                     Browse archetypes
                   </button>
                   <button className="car-next" type="button" aria-label="Next archetype">
-                    <Icon d="m9.5 5.5 6.5 6.5-6.5 6.5" sw={1.55} />
+                    <Icon d={CHEVRON_RIGHT} size={19} sw={1.5} />
                   </button>
                 </div>
                 <span className="sr" role="status" id="slideStatus"></span>
@@ -308,10 +315,10 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="inside" className="band">
-            <div className="wrap">
-              <div className="introRow">
-                <h2>Inside Ology</h2>
+          <section id="inside" aria-labelledby="insideTitle">
+            <div className="wrap wide">
+              <div className="inside-head">
+                <h2 id="insideTitle">Inside Ology</h2>
                 <div role="tablist" aria-label="Explore the product">
                   {VIEWS.map((v, i) => (
                     <button
@@ -325,7 +332,7 @@ export default function HomePage() {
                       aria-label={v.name}
                     >
                       {v.icon}
-                      <span>{v.name}</span>
+                      <span className="full">{v.name}</span>
                       <span className="compact">{v.compact}</span>
                     </button>
                   ))}
@@ -337,54 +344,109 @@ export default function HomePage() {
                     <h3>{v.title}</h3>
                     <p className="wide-copy">{v.body}</p>
                     <p className="phone-copy">{v.phoneBody}</p>
-                    <button className="line enlarge" type="button" data-zoom={i} aria-haspopup="dialog">
-                      <Icon d={ENLARGE} />
-                      Enlarge preview
+                    <button className="enlarge" type="button" data-zoom={i} aria-haspopup="dialog">
+                      <Icon d={EXPAND} size={21} />
+                      <span className="wide-copy">Enlarge screen</span>
+                      <span className="phone-copy">Enlarge preview</span>
                     </button>
+                    <small>Demo account</small>
                   </div>
-                  <button className="product-view" type="button" aria-label={`Enlarge ${v.name} preview`} aria-haspopup="dialog" data-zoom={i}>
-                    <span className="stage-box">
-                      <ProductCrop view={v} first={i === 0} />
-                    </span>
-                    <span className="open-shot">
-                      <Icon d={ENLARGE} />
-                      Enlarge preview
-                    </span>
+                  <button className="product-view" type="button" aria-label={`Enlarge the ${v.name} preview`} aria-haspopup="dialog" data-zoom={i}>
+                    <ProductCrop view={v} first={i === 0} />
                   </button>
                 </div>
               ))}
             </div>
           </section>
 
-          <section id="library" className="band">
+          <section id="intelligence" aria-labelledby="oiTitle">
             <div className="wrap">
-              <div className="library-head">
-                <div>
-                  <h2>Investor library</h2>
-                  <p>
-                    <span className="wide-copy">Choose a portrait to explore that investor’s archetype.</span>
-                    <span className="phone-copy">Choose a portrait to see the investor’s archetype.</span>
-                  </p>
-                </div>
-                <div className="deskJoin">
-                  <JoinCta location="library">Join to see the full library</JoinCta>
-                </div>
+              <div className="oi-copy">
+                <p className="eyebrow with-mark">
+                  <OrbitIcon size={25} />
+                  Ology Intelligence
+                </p>
+                <h2 id="oiTitle">A closer look at your exceptions.</h2>
+                <p>Ask Ology about a decision. It can point you back to the words you used at the time.</p>
               </div>
-              <div className="portraits">
-                {INVESTORS.map((p, i) => (
-                  <button key={p.slug} className="profile" type="button" data-person={i} aria-haspopup="dialog">
-                    <span className="photo">
-                      <Portrait p={p} at="grid" />
+
+              {/* An illustration, set in type. It is no screen of the product, collects nothing and is no live chat.
+                  The words are demo data from the Jordan demonstration journal. */}
+              <figure className="oi-scene" aria-label="An illustrative conversation with Ology Intelligence, from a demo account">
+                <svg className="oi-orbits" aria-hidden="true" viewBox="-200 -200 400 400" fill="none">
+                  <defs>
+                    <linearGradient id="oiRing" x1="0" y1="0" x2="1" y2="1">
+                      <stop stopColor="#D9EDF8" stopOpacity=".7" />
+                      <stop offset=".45" stopColor="#B7D9F5" stopOpacity=".12" />
+                      <stop offset="1" stopColor="#DDEAFB" stopOpacity=".5" />
+                    </linearGradient>
+                  </defs>
+                  <g stroke="url(#oiRing)" strokeWidth=".8">
+                    <circle r="84" />
+                    <circle r="132" />
+                    <circle r="188" />
+                  </g>
+                  <g fill="#DBEEFF">
+                    <circle cx="-181.6" cy="-48.7" r="1.9" />
+                    <circle cx="-42" cy="-183.2" r="1.3" />
+                  </g>
+                </svg>
+                <p className="oi-ask">
+                  <span className="sr">A member asks. </span>Why did I break my plan both times?
+                </p>
+                <ol className="oi-thread">
+                  <li className="oi-entry">
+                    <time dateTime="2026-10-30">Oct 30</time>
+                    <span>Eager to get in</span>
+                  </li>
+                  <li className="oi-entry">
+                    <time dateTime="2026-11-05">Nov 05</time>
+                    <span>Trying to recover a loss</span>
+                  </li>
+                  <li className="oi-reply">
+                    <span className="oi-who">
+                      <span className="oi-mark" aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- the official orbit mark, served as it is */}
+                        <img src={MARK} width={22} height={22} alt="" loading="lazy" />
+                      </span>
+                      Ology Intelligence
                     </span>
-                    <span className="personName">
-                      {p.name} <Icon size={19} d={OPEN} />
-                    </span>
-                    <span className="personType">{p.archetype}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="mobileJoin">
-                <JoinCta location="library">Join to see the full library</JoinCta>
+                    <p>Both entries mention feeling rushed. When did you first notice that feeling?</p>
+                  </li>
+                </ol>
+                <figcaption>
+                  <span>Jordan’s journal</span>
+                  <span>Demo account</span>
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="library" aria-labelledby="libraryTitle">
+            <div className="wrap">
+              <div className="library-grid">
+                <div className="library-copy">
+                  <h2 id="libraryTitle">Investor library</h2>
+                  <p>Choose a portrait to see the investor’s archetype.</p>
+                  <JoinCta location="library" className="glass mid">
+                    Join to see the full library
+                  </JoinCta>
+                </div>
+                <div className="portraits">
+                  {INVESTORS.map((p, i) => (
+                    <button key={p.slug} className="profile" type="button" data-person={i} aria-haspopup="dialog">
+                      <span className="photo">
+                        <Portrait p={p} at="grid" />
+                      </span>
+                      <span className="who">
+                        <span className="personName">
+                          {p.name} <Icon size={17} d={OPEN} />
+                        </span>
+                        <span className="personType">{p.archetype}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="byline">
                 <small>Ology’s interpretations of public birth data. No endorsement implied.</small>
@@ -395,18 +457,18 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="feature band">
+          <section className="teaser" aria-labelledby="teaserTitle">
             <div className="wrap">
-              <div>
-                <p className="label">Ology guide</p>
-                <h2>
+              <div className="teaser-copy">
+                <p className="eyebrow dim">Ology guide</p>
+                <h2 id="teaserTitle">
                   Financial astrology
                   <br />
                   for traders
                 </h2>
                 <p>Read one trader’s chart through all five Trade DNA dimensions, then see what researchers studied about the Moon and markets.</p>
-                <Link className="line" href="/financial-astrology">
-                  Read the guide <Icon d={ARROW_RIGHT} />
+                <Link className="arrow-link" href="/financial-astrology">
+                  Read the guide <Icon d={ARROW_RIGHT} size={21} />
                 </Link>
               </div>
               <div className="moons" aria-hidden="true">
@@ -420,113 +482,107 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="faq" className="band wrap">
-            <h2>Questions</h2>
-            <div>
-              {faqsList.map((f) => {
-                const at = f.link ? f.answer.indexOf(f.link.text) : -1;
-                return (
-                  <details key={f.id}>
-                    <summary>
-                      {f.question}
-                      <span className="plus" aria-hidden="true"></span>
-                    </summary>
-                    <p>
-                      {f.link && at >= 0 ? (
-                        <>
-                          {f.answer.slice(0, at)}
-                          <Link href={f.link.href} prefetch={false}>
-                            {f.link.text}
-                          </Link>
-                          {f.answer.slice(at + f.link.text.length)}
-                        </>
-                      ) : (
-                        f.answer
-                      )}
-                    </p>
-                  </details>
-                );
-              })}
+          <section id="faq" aria-labelledby="faqTitle">
+            <div className="wrap faq-grid">
+              <h2 id="faqTitle">Questions</h2>
+              <div className="qs">
+                {faqsList.map((f) => {
+                  const at = f.link ? f.answer.indexOf(f.link.text) : -1;
+                  return (
+                    <Question key={f.id} question={f.question}>
+                      <p>
+                        {f.link && at >= 0 ? (
+                          <>
+                            {f.answer.slice(0, at)}
+                            <Link href={f.link.href} prefetch={false}>
+                              {f.link.text}
+                            </Link>
+                            {f.answer.slice(at + f.link.text.length)}
+                          </>
+                        ) : (
+                          f.answer
+                        )}
+                      </p>
+                    </Question>
+                  );
+                })}
+              </div>
             </div>
           </section>
 
-          <section id="close" className="ink band">
-            <div className="wrap">
-              <h2>Your own reading</h2>
-              <p>Start with your birth date and birthplace. Add the time if you know it.</p>
-              <JoinCta location="close" />
-            </div>
-          </section>
+          <Invite title="Your own reading" body="Start with your birth date and birthplace. Add the time if you know it." location="close" />
         </main>
 
-        <footer className="ink">
-          <div className="wrap">
-            <div>
-              <Link href="/" aria-label="Ology home" prefetch={false}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={WORDMARK} alt="Ology" width={120} height={50} loading="lazy" />
-              </Link>
-              <nav aria-label="Footer">
-                {/* Stops the wheel and the page's other movement. Hidden when the device already asks for less motion. */}
-                <button type="button" className="motion-setting" aria-pressed="false">
-                  Reduce motion
-                </button>
-                <a href="mailto:hello@ologyapp.com">Contact</a>
-                <Link href="/privacy-policy" prefetch={false}>
-                  Privacy
-                </Link>
-                <Link href="/Terms-of-service" prefetch={false}>
-                  Terms
-                </Link>
-              </nav>
-            </div>
-            <small>Ology Intelligence, Inc. is not an investment adviser, and nothing in Ology is financial advice.</small>
-          </div>
-        </footer>
+        <SiteFooter narrow />
       </div>
 
       {/* ---------- what the buttons above open. All of it is on the page from the start. */}
-      <dialog id="archetypes" aria-labelledby="typesTitle">
-        <button className="x" type="button" aria-label="Close"></button>
+      <dialog id="menu" className="sheet" aria-label="Menu">
+        <button className="x" type="button" aria-label="Close menu">
+          <Icon d={CLOSE} size={20} />
+        </button>
+        <Wordmark lazy />
+        <nav aria-label="Menu">
+          {NAV.map((n) => (
+            <NavLink key={n.href} {...n}>
+              <Icon d={CHEVRON_RIGHT} size={18} />
+            </NavLink>
+          ))}
+        </nav>
+        <div className="menu-end">
+          <JoinCta location="menu" className="glass mid" />
+          <a href={SIGNIN_URL}>Sign in</a>
+        </div>
+      </dialog>
+
+      <dialog id="chooser" aria-labelledby="typesTitle">
+        <button className="x" type="button" aria-label="Close">
+          <Icon d={CLOSE} size={20} />
+        </button>
         <h2 id="typesTitle">Trader archetypes</h2>
-        <p>Choose from {ARCHETYPES.length} readings.</p>
+        <p>Choose from {ARCHETYPES.length} example readings.</p>
         <div className="alltypes">
           {ARCHETYPES.map((a, i) => (
             <button key={a.slug} className="pick" type="button" aria-pressed={i === 0} data-index={i}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a 5 KB texture, fetched only when the list opens */}
-              <img src={`/v2/archetypes/${a.slug}.webp`} alt="" width={42} height={42} loading="lazy" decoding="async" />
+              <img src={`/v2/archetypes/${a.slug}.webp`} alt="" width={40} height={40} loading="lazy" decoding="async" />
               <span>{a.name}</span>
-              <Icon d={CHEVRON_RIGHT} />
+              <Icon d={CHEVRON_RIGHT} size={16} />
             </button>
           ))}
         </div>
-        <div className="typesEnd">
-          <JoinCta location="archetypes" />
+        <div className="dialog-end">
+          <JoinCta location="archetypes" className="glass" />
         </div>
       </dialog>
 
-      <dialog id="reading" aria-label={`${first.name} reading`}>
-        <button className="x" type="button" aria-label="Close"></button>
-        <p className="label">Trader archetype</p>
+      <dialog id="reading" aria-label={`${first.name} reading`} style={{ "--tone": first.color } as React.CSSProperties}>
+        <button className="x" type="button" aria-label="Close">
+          <Icon d={CLOSE} size={20} />
+        </button>
+        <p className="eyebrow light">Trader archetype</p>
         {ARCHETYPES.map((a, i) => (
           <article key={a.slug} data-reading={i} data-off={i !== 0 ? "" : undefined}>
             <h2>{a.name}</h2>
             <p className="tagline">{a.tagline}</p>
             <p className="readSummary">{a.summary}</p>
-            <h3>Shadow behavior</h3>
+            <hr />
+            <h3 className="eyebrow dim">Shadow behavior</h3>
             <p className="readShadow">{a.shadow}</p>
           </article>
         ))}
         <div className="act">
-          <JoinCta location="reading" />
-          <button className="line" type="button" data-browse>
+          <JoinCta location="reading" className="glass" />
+          <button className="quiet-link" type="button" data-browse>
             Browse archetypes
           </button>
         </div>
       </dialog>
 
       <dialog id="person" aria-label={`Investor reading, ${INVESTORS[0].name}`}>
-        <button className="x" type="button" aria-label="Close"></button>
+        <button className="x" type="button" aria-label="Close">
+          <Icon d={CLOSE} size={20} />
+        </button>
         {INVESTORS.map((p, i) => {
           const a = ARCHETYPES.find((x) => x.name === p.archetype)!;
           return (
@@ -541,7 +597,7 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="person-body">
-                <p className="label">Trader archetype</p>
+                <p className="eyebrow dim">Trader archetype</p>
                 <h3>{p.archetype}</h3>
                 <p className="pTag">{a.tagline}</p>
                 <p className="pBody">{p.body}</p>
@@ -551,60 +607,75 @@ export default function HomePage() {
           );
         })}
         <div className="profile-cta">
-          <JoinCta location="investor">Join to see the full library</JoinCta>
+          <JoinCta location="investor" className="glass mid">
+            Join to see the full library
+          </JoinCta>
+          <small>Ology’s interpretation of public birth data. No endorsement implied.</small>
         </div>
-        <small>Inside the beta, open Library in the menu, then Investor Profiles.</small>
-        <small>Ology’s interpretation of public birth data. No endorsement implied.</small>
         <div className="profile-steps">
           <button id="backPerson" type="button">
-            <Icon d={CHEVRON_LEFT} /> Previous
+            <Icon d={CHEVRON_LEFT} size={20} /> Previous
           </button>
-          <span id="count">1 of {INVESTORS.length}</span>
+          <span id="count" aria-live="polite">
+            1 / {INVESTORS.length}
+          </span>
           <button id="nextPerson" type="button">
-            Next <Icon d={CHEVRON_RIGHT} />
+            Next <Icon d={CHEVRON_RIGHT} size={20} />
           </button>
         </div>
       </dialog>
 
       <dialog id="credits" aria-labelledby="photoTitle">
-        <button className="x" type="button" aria-label="Close"></button>
+        <button className="x" type="button" aria-label="Close">
+          <Icon d={CLOSE} size={20} />
+        </button>
         <h2 id="photoTitle">Photo credits</h2>
         <ul>
           {INVESTORS.map((p) => (
             <li key={p.slug}>
-              <b>{p.name}</b>
-              <a target="_blank" rel="noopener" href={p.photo.source}>
+              <a className="credit-name" target="_blank" rel="noopener" href={p.photo.source}>
+                {p.name}
+              </a>
+              <span>
                 {p.photo.credit}
-              </a>{" "}
-              ·{" "}
-              {p.photo.licenseUrl ? (
-                <a target="_blank" rel="noopener" href={p.photo.licenseUrl}>
-                  {p.photo.license}
-                </a>
-              ) : (
-                p.photo.license
-              )}
-              . {p.photo.edits}
+                <i aria-hidden="true">·</i>
+                {p.photo.licenseUrl ? (
+                  <a target="_blank" rel="noopener" href={p.photo.licenseUrl}>
+                    {p.photo.license}
+                  </a>
+                ) : (
+                  p.photo.license
+                )}
+                <i aria-hidden="true">·</i>
+                {p.photo.edits}
+              </span>
             </li>
           ))}
         </ul>
-        <p>Portraits appear in monochrome with a responsive crop. The licenses linked above apply to the individual portraits, including the changes shown here.</p>
+        <p>Portraits from the Ology investor library. The profiles are Ology’s interpretations of public birth data.</p>
       </dialog>
 
       {/* The same crop, larger. The caption says whose account it is. */}
       <dialog id="zoom" aria-labelledby="zTitle">
         <div className="zoomTools">
           <h2 id="zTitle">Inside Ology</h2>
-          <button className="x" type="button" aria-label="Close"></button>
+          <button id="zoomSize" type="button" aria-pressed="false">
+            Zoom in
+          </button>
+          <button className="x" type="button" aria-label="Close">
+            <Icon d={CLOSE} size={20} />
+          </button>
         </div>
-        <div className="preview-area" role="region" aria-label="Product preview. Press Enter to step closer." tabIndex={0}></div>
-        <small>Ology · Demo account</small>
+        <div className="preview-area" role="region" aria-label="Product preview" tabIndex={0}></div>
+        <small>
+          Ology <i aria-hidden="true">·</i> Demo account
+        </small>
       </dialog>
 
       {/* With scripts off the tabs cannot turn, so every view and every reading is laid open.
           data-off, in place of the hidden attribute, is what lets this style win. */}
       <noscript>
-        <style>{`.o2 .panel[data-off][data-off]{display:grid}.o2 .motion-setting,.o2 .controls,.o2 .enlarge,.o2 .open-shot,.o2 .read{display:none!important}.o2 .product-view{cursor:default}.o2 dialog#reading{display:block;position:static;margin:0 auto 4rem;max-height:none}.o2 dialog#reading article[data-off][data-off]{display:block;margin-top:2.5rem}.o2 dialog#reading .x,.o2 dialog#reading [data-browse]{display:none}`}</style>
+        <style>{`.o2 .panel[data-off][data-off]{display:grid!important;margin-top:56px}.o2 .controls,.o2 .enlarge,.o2 .read,.o2 .menu-button,.o2 #inside [role=tablist],.o2 #creditsButton{display:none!important}.o2 .product-view{cursor:default}.o2 .top .links{display:flex!important;flex-wrap:wrap}.o2 dialog#reading{display:block;position:static;margin:0 auto 4rem;max-height:none}.o2 dialog#reading article[data-off][data-off]{display:block!important;margin-top:2.5rem}.o2 dialog#reading .x,.o2 dialog#reading [data-browse]{display:none}`}</style>
       </noscript>
     </div>
   );

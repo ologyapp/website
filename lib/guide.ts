@@ -14,7 +14,7 @@ export const GUIDE_HEADLINE = "Financial Astrology for Traders";
 export const GUIDE_DESCRIPTION =
   "Learn how traders use financial astrology, what lunar studies examined and how a birth chart can prompt reflection on a trading decision.";
 export const GUIDE_PUBLISHED = "2026-12-17";
-export const GUIDE_MODIFIED = "2026-12-17";
+export const GUIDE_MODIFIED = "2026-12-18";
 
 export const DNA_DEMO = {
   archetype: "Volatility Warden",
@@ -112,10 +112,10 @@ export const GUIDE_QUESTIONS = [
   },
 ];
 
-// The three prints that open the guide. Andreas Cellarius, Harmonia
-// Macrocosmica. Titles, dates and source records as supplied in GALLERY.md
-// on Dec 17, 2026. They show how the sky was mapped and say nothing about
-// markets. Each sheet is shown whole.
+// The print that opens the guide. Andreas Cellarius, Harmonia Macrocosmica,
+// from the 1708 edition. Title, date and source record as supplied in
+// GALLERY.md on Dec 17, 2026. It shows how the sky was mapped and says nothing
+// about markets. The sheet is shown whole. One plate since OLG-555 (Dec 18).
 export type Plate = {
   slug: string;
   w: number;
@@ -139,27 +139,5 @@ export const GALLERY: Plate[] = [
     source: "https://commons.wikimedia.org/wiki/File:Cellarius-map-zodiac.jpg",
     alt: "A map of constellations over a globe, with figures at its corners.",
     detail: "Look closely at the animals near the pole. Cellarius marked the stars directly on their bodies.",
-  },
-  {
-    slug: "orbits",
-    w: 1280,
-    h: 1110,
-    title: "The planetary orbits",
-    artist: "Andreas Cellarius",
-    year: "1660",
-    source: "https://commons.wikimedia.org/wiki/File:1660_model_of_orbits_of_the_planets_by_Andreas_Cellarius.jpg",
-    alt: "A set of interlocking orbital bands on a cream ground.",
-    detail: "Trace one colored band all the way around. As it crosses the others, you can see how Cellarius gave the orbits depth on a flat page.",
-  },
-  {
-    slug: "luna",
-    w: 2890,
-    h: 2465,
-    title: "Theoria Lunae",
-    artist: "Andreas Cellarius",
-    year: "1708 edition",
-    source: "https://commons.wikimedia.org/wiki/File:Andreas_Cellarius%27_Theoria_Lunae.jpg",
-    alt: "A diagram with the Earth at the center and small views of the Moon around its edge.",
-    detail: "Start at the Earth in the middle. Around the edge, the illuminated portion of the Moon changes from one position to the next.",
   },
 ];

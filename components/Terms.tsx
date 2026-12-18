@@ -1,8 +1,8 @@
-"use client";
-import React from "react";
-import Footer from "./Footer";
-import SiteHeader from "./SiteHeader";
-const terms = [
+// OLG-555. The words below are the approved text, unchanged. Only the layout
+// moved, into components/v2/LegalPage.tsx (the Figma final website page).
+import LegalPage, { type LegalSection } from "./v2/LegalPage";
+
+const terms: LegalSection[] = [
   {
     title: "The one that matters most",
     content:
@@ -88,85 +88,9 @@ const terms = [
   },
 ];
 
-function Terms() {
+const INTRO =
+  "These terms are the agreement between you and Ology Intelligence, Inc. when you use the Ology website and join the waitlist. By joining the waitlist, you accept them. The Ology app carries its own Terms of Service, shown when you create an account, and where the two differ those terms govern your use of the app. They are written to be understood, because a term you did not understand is a term we should not enforce.";
 
-  // inside your component
-  return (
-    <div className="relative flex w-full flex-col items-center">
-      <SiteHeader />
-      <main className="site-container relative flex flex-col pt-32 md:pt-40">
-        <div className="flex flex-col gap-16 lg:gap-20 mb-[101px]">
-          <div className="flex flex-col items-start lg:items-center gap-10 lg:gap-12.5">
-            <h1 className="t-h2 text-start lg:text-center">
-              Terms of Service
-            </h1>
-            <h4 className="text-[#F8F7FC] text-start lg:text-center font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]">
-              These terms are the agreement between you and Ology Intelligence,
-              Inc. when you use the Ology website and join the waitlist. By
-              joining the waitlist, you accept them. The Ology app carries its
-              own Terms of Service, shown when you create an account, and where
-              the two differ those terms govern your use of the app. They are
-              written to be understood, because a term you did not understand
-              is a term we should not enforce.
-            </h4>
-            <p className="text-[#F8F7FC] text-center font-Satoshi text-[12px] lg:text-[18px] font-normal leading-[150%]">
-              Effective November 28, 2026
-            </p>
-          </div>
-
-          <div className="flex flex-col">
-            {terms.map((section: any, index) => (
-              <div key={section.title}>
-                <div className="flex flex-col gap-[30px]">
-                  <h3 className="text-[#F8F7FC] font-Recoleta text-[20px] lg:text-[24px] font-normal leading-[22px]">
-                    {section.title}
-                  </h3>
-
-                  {Array.isArray(section.content) ? (
-                    <ul className="flex flex-col gap-[16px]list-disc list-outside">
-                      {section.content.map((item: any, i: any) => (
-                        <li
-                          key={i}
-                          className="text-[#F8F7FC] font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]"
-                        >
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-[#F8F7FC] font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]">
-                      {section.content}
-                    </p>
-                  )}
-
-                  {[
-                    section.subcontent1,
-                    section.subcontent2,
-                    section.subcontent3,
-                  ]
-                    .filter(Boolean)
-                    .map((sub, i) => (
-                      <p
-                        key={i}
-                        className="text-[#F8F7FC] font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]"
-                      >
-                        {sub}
-                      </p>
-                    ))}
-                </div>
-
-                {index !== terms.length - 1 && (
-                  <div className="w-full h-px bg-[#7478895c] my-[40px]" />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </main>
-      <Footer />
-    </div>
-  );
+export default function Terms() {
+  return <LegalPage title="Terms of Service" effective="Effective November 28, 2026" intro={INTRO} other={{ label: "Read the Privacy Policy", href: "/privacy-policy" }} jump={[2, 3, 8, 14]} sections={terms} />;
 }
-
-export default Terms;

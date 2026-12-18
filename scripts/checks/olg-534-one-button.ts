@@ -52,7 +52,7 @@ ok("the only beta addresses the site links are the one door and sign in", outsid
 const site = read("lib/site.ts");
 const home = bare(read("components/v2/HomePage.tsx"));
 ok("Sign in goes to the beta's sign in page, from one address", /export const SIGNIN_URL = `\$\{BETA_URL\}\/signin`;/.test(site) && (all.match(/\/signin/g) ?? []).length === 1);
-ok("Sign in appears twice on the home page, in the bar and in the phone menu, never as the primary button", (home.match(/href=\{SIGNIN_URL\}/g) ?? []).length === 2 && /className="sign-in" href=\{SIGNIN_URL\}/.test(home) && /className="menu-login" href=\{SIGNIN_URL\}/.test(home) && !/className="join"[^>]*SIGNIN_URL/.test(home));
+ok("Sign in appears twice on the home page, in the bar and in the phone menu, never as the primary button", (home.match(/href=\{SIGNIN_URL\}/g) ?? []).length === 2 && /className="glass small sign-in" href=\{SIGNIN_URL\}/.test(home) && /<div className="menu-end">[\s\S]*?<a href=\{SIGNIN_URL\}>Sign in<\/a>/.test(home) && !/<JoinCta[^>]*SIGNIN_URL/.test(home));
 
 // ---------- the trader type section
 // OLG-535 (Christina, Dec 14, half an hour on). The section itself is

@@ -22,7 +22,13 @@ export type JoinLocation =
   | "investor"
   | "close"
   | "guide_nav"
-  | "guide_close";
+  | "guide_close"
+  // OLG-555. The phone menu, the directory and the legal pages.
+  | "menu"
+  | "directory_nav"
+  | "directory"
+  | "directory_close"
+  | "legal_nav";
 
 const LANDING_KEY = "ology.landing";
 
@@ -43,7 +49,7 @@ function landing(): string {
 
 export default function JoinCta({
   location,
-  className = "join",
+  className = "glass",
   children,
 }: {
   location: JoinLocation;
