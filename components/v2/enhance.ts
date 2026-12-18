@@ -285,7 +285,6 @@ export function enhance(doc: Document): () => void {
       const panel = doc.getElementById(`panel${b.dataset.zoom}`)!;
       const shown = panel.querySelector<HTMLElement>(".product-view picture")!;
       const copy = shown.cloneNode(true) as HTMLElement;
-      copy.removeAttribute("data-tall");
       copy.querySelectorAll<HTMLImageElement | HTMLSourceElement>("img, source").forEach((n) => {
         n.sizes = "96vw";
         if (n instanceof HTMLImageElement) {
