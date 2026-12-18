@@ -79,7 +79,7 @@ export default function ArchetypesPage() {
                 {DIRECTORY.map((a, i) => (
                   <tr key={a.slug} style={{ "--dot": a.color, "--ring": a.line ?? a.color } as React.CSSProperties}>
                     <th scope="row">
-                      <button type="button" data-read={i} aria-haspopup="dialog" aria-label={`${a.name}. View the example reading.`}>
+                      <button type="button" data-read={i} aria-haspopup="dialog" aria-label={`${a.name}. View the reading.`}>
                         <i aria-hidden="true" className={a.line ? "dot ringed" : "dot"}></i>
                         {a.name}
                       </button>
