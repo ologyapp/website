@@ -15,7 +15,7 @@ import { faqsList } from "@/lib/faqs";
 import { SIGNIN_URL } from "@/lib/site";
 import { WHEEL_SVG } from "./art";
 import JoinCta from "./JoinCta";
-import { Invite, MARK, Question, SiteFooter, Wordmark } from "./parts";
+import { Invite, Question, SiteFooter, Wordmark } from "./parts";
 import {
   ARROW_RIGHT,
   BrowseIcon,
@@ -28,7 +28,7 @@ import {
   JournalIcon,
   OPEN,
   ObservatoryIcon,
-  OrbitIcon,
+  OiMark,
   TradeDnaIcon,
   WeekIcon,
 } from "./icons";
@@ -154,8 +154,9 @@ function ProductCrop({ view, first }: { view: View; first: boolean }) {
   );
 }
 
-// A library portrait. One square file serves the tile, the circle in the
-// phone list and the circle in the opened profile.
+// A library portrait. One square file serves the tile and the circle in the
+// opened profile. The file is the library's own and is never recut. The frame
+// (lib/investors.ts) places it, so every face sits on one eye line at one size.
 function Portrait({ p, at }: { p: Investor; at: "grid" | "profile" }) {
   return (
     <Image
@@ -163,10 +164,18 @@ function Portrait({ p, at }: { p: Investor; at: "grid" | "profile" }) {
       width={p.photo.size}
       height={p.photo.size}
       alt=""
-      sizes={at === "grid" ? "(max-width: 859px) 74px, 240px" : "78px"}
+      sizes={at === "grid" ? "(max-width: 859px) 260px, 480px" : "160px"}
       loading="lazy"
     />
   );
+}
+
+const frame = (p: Investor) => ({ "--z": p.photo.frame.zoom, "--fx": p.photo.frame.x, "--fy": p.photo.frame.y }) as React.CSSProperties;
+
+// A planet beside a line of sky in the Ology Intelligence panel. The app's own planet art.
+function Planet({ name }: { name: "mercury" | "mars" }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a 10 KB drawing shown at 18 px
+  return <img src={`/v2/sky/${name}.webp`} width={18} height={18} alt="" loading="lazy" decoding="async" />;
 }
 
 const br = (name: string) => {
@@ -183,7 +192,7 @@ const br = (name: string) => {
 const NAV = [
   { href: "#inside", label: "Inside Ology" },
   { href: "/archetypes", label: "Archetypes" },
-  { href: "#library", label: "Investor library" },
+  { href: "#library", label: "Investor profiles" },
   { href: "/financial-astrology", label: "Financial astrology" },
   { href: "#faq", label: "FAQ" },
 ];
@@ -350,7 +359,6 @@ export default function HomePage() {
                       <span className="wide-copy">Enlarge screen</span>
                       <span className="phone-copy">Enlarge preview</span>
                     </button>
-                    <small>Demo account</small>
                   </div>
                   <button className="product-view" type="button" aria-label={`Enlarge the ${v.name} preview`} aria-haspopup="dialog" data-zoom={i}>
                     <ProductCrop view={v} first={i === 0} />
@@ -363,48 +371,57 @@ export default function HomePage() {
           <section id="intelligence" aria-labelledby="oiTitle">
             <div className="wrap halves">
               <div className="oi-copy">
-                <p className="eyebrow with-mark">
-                  <OrbitIcon size={25} />
-                  Ology Intelligence
-                </p>
+                <p className="eyebrow">Ology Intelligence</p>
                 <h2 id="oiTitle">A closer look at your exceptions.</h2>
                 <p>Ask Ology about a decision. It can point you back to the words you used at the time.</p>
               </div>
 
-              {/* A conversation drawn for the page. It is no screen of the product, takes no input, collects nothing
-                  and is no live chat. The words are demo data from the Jordan demonstration journal. */}
-              <figure className="oi-card" aria-label="An illustrative conversation with Ology Intelligence, from a demo account">
+              {/* A conversation drawn for the page and set the way the app sets a reply. It is no screen of the
+                  product, takes no input, collects nothing and is no live chat. The two journal entries are the
+                  ones in the brief. The sky is the real sky of those days, from Ology's 2026 events record
+                  (Mercury retrograde Oct 24 to Nov 13, Mercury square Mars on Oct 30). The placement is the one
+                  the Trade DNA view on this page shows, in the app's own words. */}
+              <figure className="oi-card" aria-label="An illustrative conversation with Ology Intelligence">
                 <figcaption>
-                  <span className="oi-mark" aria-hidden="true">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- the official orbit mark, served as it is */}
-                    <img src={MARK} width={22} height={22} alt="" loading="lazy" />
-                  </span>
+                  <OiMark />
                   Ology Intelligence
-                  <small>
-                    Jordan’s journal <i aria-hidden="true">·</i> Demo account
-                  </small>
                 </figcaption>
                 <p className="oi-ask">
                   <span className="sr">A member asks. </span>Why did I break my plan both times?
                 </p>
                 <div className="oi-answer">
-                  <p className="eyebrow">From your journal</p>
+                  <p className="oi-lead">
+                    <span className="sr">Ology Intelligence answers. </span>Both entries mention feeling rushed.
+                  </p>
+                  <p className="oi-label">From your journal</p>
                   <ol className="oi-sources">
                     <li>
                       <time dateTime="2026-10-30">Oct 30</time>
                       <span>Eager to get in</span>
+                      <b>
+                        <Planet name="mercury" />
+                        <Planet name="mars" />
+                        Mercury square Mars
+                      </b>
                     </li>
                     <li>
                       <time dateTime="2026-11-05">Nov 05</time>
                       <span>Trying to recover a loss</span>
+                      <b>
+                        <Planet name="mercury" />
+                        Mercury retrograde
+                      </b>
                     </li>
                   </ol>
+                  <p className="oi-label">Your chart and the sky</p>
                   <p className="oi-says">
-                    <span className="sr">Ology Intelligence answers. </span>Both entries mention feeling rushed. When did you first notice that feeling?
+                    Both were written inside the same <em>Mercury retrograde</em>, Oct 24 to Nov 13. Your <em>Sun in Virgo</em> builds conviction on process, and both times you stepped outside it.
                   </p>
                 </div>
                 <div className="oi-composer" aria-hidden="true">
-                  Ask about a decision
+                  {/* The app's own prompt, and a short one for a narrow panel. The panel's width picks one, so neither is ever cut. */}
+                  <span className="ask-m">Ask about today’s sky or your chart</span>
+                  <span className="ask-s">Ask about your chart</span>
                   <i>
                     <Icon d="M12 19V5M5.5 11.5 12 5l6.5 6.5" size={18} />
                   </i>
@@ -417,7 +434,7 @@ export default function HomePage() {
             <div className="wrap">
               <div className="library-grid cols">
                 <div className="library-copy">
-                  <h2 id="libraryTitle">Investor library</h2>
+                  <h2 id="libraryTitle">Investor profiles</h2>
                   <p>Choose a portrait to see the investor’s archetype.</p>
                   <JoinCta location="library" className="glass">
                     Join to see the full library
@@ -426,7 +443,7 @@ export default function HomePage() {
                 <div className="portraits">
                   {INVESTORS.map((p, i) => (
                     <button key={p.slug} className="profile" type="button" data-person={i} aria-haspopup="dialog">
-                      <span className="photo">
+                      <span className="photo" style={frame(p)}>
                         <Portrait p={p} at="grid" />
                       </span>
                       <span className="who">
@@ -575,7 +592,7 @@ export default function HomePage() {
           return (
             <article key={p.slug} data-person-panel={i} data-name={p.name} data-color={a.color} data-off={i !== 0 ? "" : undefined}>
               <div className="profile-top">
-                <span className="profile-photo">
+                <span className="profile-photo" style={frame(p)}>
                   <Portrait p={p} at="profile" />
                 </span>
                 <div>
@@ -654,9 +671,6 @@ export default function HomePage() {
           </button>
         </div>
         <div className="preview-area" role="region" aria-label="Product preview" tabIndex={0}></div>
-        <small>
-          Ology <i aria-hidden="true">·</i> Demo account
-        </small>
       </dialog>
 
       {/* With scripts off the tabs cannot turn, so every view and every reading is laid open.

@@ -32,6 +32,7 @@ html:has(.o2 dialog[open]){overflow:hidden}
  --t:clamp(0px,calc((100vw - 390px) / 1050),1px);
  --gut:clamp(22px,5vw,64px);
  --sec:calc(56px + 40 * var(--t));
+ --band-a:#0d1220;--band-b:#172338;
  --fs-display:calc(33.5px + 22.5 * var(--t));--fs-page:calc(36px + 28 * var(--t));--fs-h2:calc(34px + 14 * var(--t));--fs-h3:calc(28px + 12 * var(--t));--fs-h4:calc(24px + 8 * var(--t));--fs-h5:calc(22px + 4 * var(--t));
  --fs-xl:calc(17px + 3 * var(--t));--fs-lg:calc(16px + 2 * var(--t));--fs-md:16px;--fs-sm:14px;--fs-xs:calc(11px + 1 * var(--t));
  color-scheme:dark;color:var(--text);background:var(--ink);font:400 16px/1.5 Satoshi,system-ui,sans-serif;-webkit-font-smoothing:antialiased;width:100%;flex:1
@@ -57,6 +58,13 @@ i{font-style:normal}
 .sr,.skip:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip:focus{position:fixed;left:1rem;top:1rem;z-index:99;padding:.9rem 1.1rem;border-radius:12px;background:#1b2440;color:var(--text)}
 .wrap{width:min(1152px,calc(100% - var(--gut) * 2));margin-inline:auto}
+/* Alignment, one standard.
+   Wide screens. A section with two columns sets its words at the left. A section that is one statement (the opening of
+   the directory, the closing invitation) is centred. A heading over a table starts at the table's left edge.
+   Stacked screens (tablets and phones). Every section's heading block is centred: eyebrow, title, sentence, action.
+   Things read line by line stay at the left: questions, table rows, the guide's chapters, the text of a legal page. The foot is centred.
+   Bands. Sections alternate between --band-a and --band-b down each page, so no rule is drawn between two sections.
+   Rules inside a band (rows of a list, a table) are part of that list. */
 .cols{display:grid;grid-template-columns:minmax(0,352fr) minmax(0,752fr);column-gap:48px}
 .halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:center}
 #home,main{overflow:clip}
@@ -67,7 +75,6 @@ i{font-style:normal}
 .eyebrow.dim{color:var(--ice)}
 .eyebrow.light{color:#e2ecf2}
 .eyebrow.ink{color:var(--slate)}
-.eyebrow.with-mark{display:flex;align-items:center;gap:9px}
 
 /* ---------- the glass button. Main 222 by 48, mid 212 by 46, compact 181 by 44 */
 .glass{display:inline-flex;align-items:center;justify-content:center;height:48px;min-width:222px;padding:0 22px;border:1px solid #d0def566;border-radius:50px;
@@ -151,7 +158,7 @@ i{font-style:normal}
 /* ---------- 02 Inside Ology. The row of tabs and the picture under it are one column, so they share one width.
    Every picture is the full width of that column and sits in the middle of one stage, 752 by 438 at 1440, so the section
    never changes height between views. */
-#inside{padding:var(--sec) 0;background:radial-gradient(60% 80% at 100% 50%,#2a425c59 0,#2a425c2b 62%,#2a425c0f 82%,#2a425c00 100%),#18243a}
+#inside{padding:var(--sec) 0;background:var(--band-b)}
 .inside-head{align-items:center}
 #inside h2{white-space:nowrap}
 #inside [role=tablist]{display:flex;align-items:center;justify-content:space-between;width:100%}
@@ -165,47 +172,66 @@ i{font-style:normal}
 .explain p{font-size:var(--fs-xl);line-height:1.55;color:var(--soft)}
 .enlarge{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--sky);font:500 var(--fs-md)/1.5 Satoshi,sans-serif}
 .enlarge:hover{color:white}
-.explain small{margin-top:-14px}
 .product-view{display:grid;place-items:center;width:100%;aspect-ratio:776/452;cursor:zoom-in}
 .product-view picture{display:block;position:relative;width:100%;aspect-ratio:var(--ar);filter:drop-shadow(0 22px 34px #050a1466);transition:filter .22s}
 .product-view picture[data-window]{border-radius:14px;box-shadow:0 0 0 1px #b7d9f52b}
 .product-view img{position:absolute;inset:0;width:100%;height:100%}
 .product-view:hover picture{filter:drop-shadow(0 22px 34px #050a1466) brightness(1.06)}
 
-/* ---------- 03 Ology Intelligence. A conversation drawn for the page. It is no screen of the product,
-   takes no input and sends nothing. The words are demo data. */
-#intelligence{padding:var(--sec) 0;background:var(--ink)}
+/* ---------- 03 Ology Intelligence. A conversation drawn for the page and set the way the app sets a reply:
+   the member's words in a blue bubble at the right, the reply in a card with a Recoleta lead, small accent labels and
+   emphasis in blue. It is no screen of the product, takes no input and sends nothing. */
+#intelligence{padding:var(--sec) 0;background:var(--band-a)}
 .oi-copy{display:grid;gap:18px;justify-items:start}
 .oi-copy>p:last-child{max-width:440px;font-size:var(--fs-xl);line-height:1.55;color:var(--soft)}
-.oi-card{position:relative;display:grid;gap:calc(18px + 4 * var(--t));padding:calc(18px + 6 * var(--t)) calc(18px + 8 * var(--t)) calc(18px + 6 * var(--t));border:1px solid #7fa8d43d;border-radius:24px;isolation:isolate;overflow:hidden;
- background:radial-gradient(95% 62% at 50% 112%,#7fa8d457 0,#7fa8d41f 46%,#7fa8d400 76%),linear-gradient(180deg,#151e32 0,#0f1626 100%);box-shadow:inset 0 1px 0 #dcebff24,0 30px 70px -44px #02060fd9}
-.oi-card figcaption{display:flex;align-items:center;gap:10px;padding-bottom:calc(14px + 2 * var(--t));border-bottom:1px solid #7fa8d42b;color:var(--text);font:500 var(--fs-md)/1.4 Satoshi,sans-serif}
-.oi-mark{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1b2942;box-shadow:0 0 0 1px #b7d9f54d}
-.oi-mark img{width:19px;height:19px}
-.oi-card figcaption small{margin-left:auto;text-align:right}
-.oi-ask{justify-self:end;max-width:86%;padding:12px 18px;border:1px solid #7fa8d466;border-radius:18px 18px 5px 18px;background:#7fa8d430;color:var(--text);font:500 var(--fs-md)/1.45 Satoshi,sans-serif}
-.oi-answer{display:grid;gap:12px}
-.oi-answer .eyebrow{color:var(--muted)}
-.oi-sources{display:grid;gap:8px}
-.oi-sources li{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:baseline;gap:10px;padding:11px 15px;border:1px solid #7fa8d42e;border-radius:12px;background:#0c1321a6}
-.oi-sources time{color:var(--ice);font:500 var(--fs-xs)/1.45 Satoshi,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.oi-card{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:calc(14px + 4 * var(--t));padding:calc(18px + 6 * var(--t)) calc(16px + 8 * var(--t));border:1px solid #7fa8d43d;border-radius:24px;isolation:isolate;overflow:hidden;
+ background:radial-gradient(95% 50% at 50% 112%,#7fa8d447 0,#7fa8d41a 46%,#7fa8d400 76%),linear-gradient(180deg,#151e32 0,#0f1626 100%);box-shadow:inset 0 1px 0 #dcebff24,0 30px 70px -44px #02060fd9}
+.oi-card figcaption{display:flex;align-items:center;gap:11px;padding-bottom:calc(14px + 2 * var(--t));border-bottom:1px solid #7fa8d42b;color:var(--text);font:500 var(--fs-md)/1.4 Satoshi,sans-serif}
+.oi-mark{flex:none;box-sizing:content-box;width:19px;height:23px;padding:6px 12px;border:1px solid #d0def53d;border-radius:99px;background:#1b2942;color:var(--text)}
+.oi-ask{justify-self:end;max-width:86%;padding:12px 18px;border:1px solid #7fa8d440;border-radius:16px;background:#7fa8d41f;color:var(--text);font:400 var(--fs-md)/1.5 Satoshi,sans-serif}
+.oi-answer{display:grid;gap:10px;padding:calc(18px + 6 * var(--t)) calc(16px + 8 * var(--t));border:1px solid #d5dfec24;border-radius:16px;background:#131a2ccc}
+.oi-lead{color:var(--text);font:400 var(--fs-h5)/1.3 var(--display);letter-spacing:-.012em}
+.oi-label{margin-top:8px;color:var(--ice);font:500 var(--fs-xs)/1.45 Satoshi,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.oi-sources{display:grid}
+.oi-sources li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 0;border-top:1px solid #d5dfec1f}
+.oi-sources li:last-child{border-bottom:1px solid #d5dfec1f}
+.oi-sources time{color:var(--muted);font:500 var(--fs-xs)/1.45 Satoshi,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .oi-sources span{color:var(--text);font:400 var(--fs-md)/1.45 Satoshi,sans-serif}
-.oi-says{margin-top:4px;color:var(--text);font-size:var(--fs-lg);line-height:1.55}
-.oi-composer{display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;margin-top:2px;padding:0 8px 0 20px;border:1px solid #d0def538;border-radius:26px;background:#0a101cd9;color:var(--muted);font:400 var(--fs-md)/1.4 Satoshi,sans-serif}
+.oi-sources b{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 7px;border:1px solid #7fa8d438;border-radius:99px;background:#7fa8d414;color:var(--sky);font:500 var(--fs-sm)/1 Satoshi,sans-serif;white-space:nowrap}
+.oi-sources b img{flex:none;width:18px;height:18px;border-radius:50%}
+.oi-sources b img+img{margin-left:-12px}
+.oi-says{color:var(--body);font-size:var(--fs-md);line-height:1.6}
+.oi-says em{font-style:normal;color:var(--sky)}
+.oi-composer{display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;padding:0 8px 0 20px;border:1px solid #d0def538;border-radius:18px;background:#0a101cd9;color:var(--muted);font:400 var(--fs-md)/1.4 Satoshi,sans-serif}
+.oi-composer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi-composer .ask-s{display:none}
 .oi-composer i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ice);color:var(--ink)}
+/* The panel's own width decides, whatever the screen. A narrower panel takes a shorter prompt, and the line of sky sits under its entry. */
+@container (max-width:359px){
+ .oi-composer .ask-m{display:none}
+ .oi-composer .ask-s{display:block}
+}
+@container (max-width:470px){
+ .oi-sources li{grid-template-columns:62px minmax(0,1fr);align-items:baseline}
+ .oi-sources b{grid-column:2;justify-self:start}
+}
+@container (max-width:300px){
+ .oi-sources b{grid-column:1/-1}
+}
 
-/* ---------- 04 the investor library */
-#library{background:var(--ink)}
-#library>.wrap{padding:var(--sec) 0;border-top:1px solid #222e43}
+/* ---------- 04 investor profiles. Every portrait is placed by its frame (lib/investors.ts), so the faces share one eye line
+   and one size. Black and white at rest, colour under the pointer, on focus and in the opened profile. */
+#library{padding:var(--sec) 0;background:var(--band-b)}
 .library-grid{align-items:center}
 .library-copy{display:grid;justify-items:start;gap:16px}
 .library-copy p{font-size:var(--fs-xl);line-height:1.55;color:var(--soft)}
 .library-copy .glass{margin-top:12px}
 .portraits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .profile{display:grid;gap:15px;min-width:0;text-align:left;align-content:start}
-.photo{display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#131a2c}
-.photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.6,.2,1)}
-.profile:hover .photo img{transform:scale(1.035)}
+.photo{display:block;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#131a2c}
+.photo img,.profile-photo img{position:absolute;left:calc(var(--fx) * -100%);top:calc(var(--fy) * -100%);width:calc(var(--z) * 100%);max-width:none;height:auto}
+.photo img{filter:grayscale(1) contrast(1.05);transition:filter .35s ease,transform .5s cubic-bezier(.2,.6,.2,1)}
+.profile:hover .photo img,.profile:focus-visible .photo img,.profile:active .photo img{filter:none;transform:scale(1.035)}
 .who{display:grid;gap:4px}
 .personName{display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 var(--fs-h5)/1.25 var(--display);letter-spacing:-.015em;color:var(--text)}
 .personName svg{color:var(--ice);flex:none;transition:transform .22s}
@@ -216,7 +242,7 @@ i{font-style:normal}
 .byline button:hover{color:white}
 
 /* ---------- 05 the way to the guide */
-.teaser{padding:var(--sec) 0;background:radial-gradient(60% 110% at 74% 50%,#22334f 0,#22334f00 100%),#162237}
+.teaser{padding:var(--sec) 0;background:var(--band-a)}
 .teaser-copy{display:grid;justify-items:start;gap:20px}
 .teaser-copy>p:not(.eyebrow){max-width:500px;font-size:var(--fs-xl);line-height:1.55;color:var(--soft)}
 .moons{width:100%;position:relative;display:flex;align-items:center;justify-content:space-between;isolation:isolate}
@@ -234,7 +260,7 @@ i{font-style:normal}
 .moons span:nth-child(7):after{transform:translateX(15%)}
 
 /* ---------- 06 questions. Each opens on its own */
-#faq{padding:var(--sec) 0;background:var(--ink)}
+#faq{padding:var(--sec) 0;background:var(--band-b)}
 .faq-grid{align-items:start}
 #faq h2{margin-top:calc(8px + 6 * var(--t))}
 .qs{border-bottom:1px solid var(--rule)}
@@ -258,7 +284,7 @@ i{font-style:normal}
 .invite .glass{margin-top:calc(8px + 4 * var(--t))}
 
 /* ---------- 08 the foot */
-.foot{padding:calc(44px + 12 * var(--t)) 0;background:var(--ink)}
+.foot{padding:calc(44px + 12 * var(--t)) 0;background:var(--band-a)}
 .foot-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .foot .wordmark{width:120px;height:auto}
 .foot nav{display:flex;align-items:center;gap:32px}
@@ -287,7 +313,7 @@ i{font-style:normal}
 .plate-title{color:var(--text);font:500 var(--fs-lg)/1.4 Satoshi,sans-serif}
 .plate-credit{color:var(--muted);font:400 var(--fs-sm)/1.5 Satoshi,sans-serif}
 .plate-credit:hover{color:white;text-decoration:underline;text-decoration-thickness:1px}
-.reading-room{padding:var(--sec) 0;background:radial-gradient(55% 86% at 0 9%,#16243a 0,#16243a8f 50%,#16243a26 88%,#16243a00 100%),#101929}
+.reading-room{padding:var(--sec) 0;background:var(--band-b)}
 .guide-frame{align-items:start}
 .guide-frame aside{position:sticky;top:40px;padding-top:6px}
 .contents nav{display:grid;margin-top:21px}
@@ -296,7 +322,7 @@ i{font-style:normal}
 .contents a[aria-current]{padding-left:18px;border-left:2px solid var(--ice);color:var(--ice)}
 .chapters{min-width:0}
 .chapters>section{scroll-margin-top:32px}
-.chapters>section+section{margin-top:calc(38px + 26 * var(--t));padding-top:calc(38px + 26 * var(--t));border-top:1px solid var(--rule)}
+.chapters>section+section{margin-top:var(--sec)}
 .chapters h2{font-size:var(--fs-h3);line-height:1.16}
 .chapters h3{margin-top:calc(32px + 8 * var(--t))}
 .chapters section>p{margin-top:calc(16px + 6 * var(--t));font-size:var(--fs-xl);line-height:1.65}
@@ -411,8 +437,7 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
 
 #person{--dw:578px;padding:44px 42px 16px;background:radial-gradient(110% 60% at 14% 0,color-mix(in srgb,var(--tone,#7fa8d4) 19%,transparent) 0,transparent 100%),#101929}
 .profile-top{display:flex;align-items:center;gap:20px;padding:0 44px 24px 0;border-bottom:1px solid var(--rule)}
-.profile-photo{flex:none;width:78px;height:78px;border-radius:50%;overflow:hidden;background:#131a2c}
-.profile-photo img{width:100%;height:100%;object-fit:cover}
+.profile-photo{flex:none;position:relative;width:78px;height:78px;border-radius:50%;overflow:hidden;background:#131a2c}
 #person h2{font-size:var(--fs-h4);line-height:1.2}
 .profile-top p{margin-top:6px;font-size:var(--fs-md);line-height:1.4;color:var(--body)}
 .person-body{display:grid;padding-top:calc(18px + 6 * var(--t))}
@@ -437,7 +462,7 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
 #credits li span i{margin:0 5px}
 #credits>p{font-size:var(--fs-sm);line-height:1.5}
 
-#zoom{--dw:1118px;display:none;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:12px 18px 18px;background:var(--ink);overflow:hidden}
+#zoom{--dw:1118px;display:none;grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px 18px 18px;background:var(--ink);overflow:hidden}
 #zoom[open]{display:grid}
 #zoom:has(.closer){--dw:1400px}
 .zoomTools{display:flex;align-items:center;gap:6px;min-height:44px;padding-right:46px}
@@ -464,7 +489,6 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .explain p{order:2;max-width:620px;margin-top:-8px}
  .product-view{order:3;margin-top:8px;place-items:start center}
  .enlarge{order:4;margin-top:-6px}
- .explain small{order:5;margin-top:-20px}
 }
 
 /* ============ below 1100. The glass bar and the menu take over, the opening centres */
@@ -516,14 +540,14 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .plate figcaption{justify-items:center;text-align:center}
  .guide-frame,.doc>.wrap{grid-template-columns:minmax(0,776px);justify-content:center;row-gap:34px}
  .guide-frame aside{position:static;padding:0}
- .contents nav{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;margin-top:10px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+ .contents nav{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;margin-top:10px}
  .contents a,.contents a[aria-current]{min-height:44px;padding:0;border:0;color:var(--soft);font:500 var(--fs-md)/1.4 Satoshi,sans-serif}
  .contents a[aria-current]{color:var(--ice)}
  .reactions ul{grid-template-columns:minmax(0,1fr);gap:18px}
  .reactions ul,.context{width:100%}
  .reactions li{aspect-ratio:16/8.4;border-radius:19px}
  .reactions li>div{left:22px;right:22px;bottom:25px}
- .context{flex-direction:column;align-items:flex-start}
+ .context{flex-direction:column;align-items:center;text-align:center}
  .doc-contents{position:static;max-height:none}
  .doc-contents .wide-only{display:none}
  .doc-contents .wide-copy,.legal-page .wide-copy{display:none}
@@ -551,26 +575,29 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .product-view picture{aspect-ratio:var(--par);filter:none}
  .product-view picture[data-window]{border-radius:0;box-shadow:none}
  .enlarge{margin-top:0}
- .enlarge svg,.explain small{display:none}
+ .enlarge svg{display:none}
  .oi-ask{max-width:100%}
- .oi-card figcaption small{display:none}
  .library-grid{row-gap:28px}
  .library-copy{display:contents}
  .library-copy h2{order:1;margin-bottom:-14px}
  .library-copy p{order:2}
  .portraits{order:3}
  .library-copy .glass{order:4;margin-top:0}
- .portraits{grid-template-columns:minmax(0,1fr);gap:16px;width:min(100%,346px)}
- .profile{grid-template-columns:74px minmax(0,1fr);align-items:center;gap:20px}
- .photo{border-radius:50%}
+ .portraits{gap:12px}
+ .profile{gap:12px;justify-items:center;text-align:center}
+ .photo{width:100%;border-radius:12px}
+ .who{justify-items:center}
+ .personName{display:block}
  .personName svg{display:none}
  .byline{margin-top:28px}
  .teaser-copy{gap:15px}
  .teaser-copy .arrow-link{margin-top:-5px}
- .foot-row{flex-direction:column;align-items:flex-start;gap:9px}
+ .foot{text-align:center}
+ .foot-row{flex-direction:column;align-items:center;gap:9px}
  .foot nav{gap:26px}
- .foot.slim .wrap{flex-direction:column;align-items:flex-start}
- .foot.slim small{text-align:left}
+ .foot small{max-width:330px;margin-inline:auto}
+ .foot.slim .wrap{flex-direction:column;align-items:center}
+ .foot.slim small{text-align:center}
  .backbar .wrap{height:72px;gap:12px}
  .backbar .home-mark{display:none}
  .backbar .back,.foot.slim .back{gap:6px;font-size:var(--fs-sm)}
@@ -590,8 +617,9 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .ask{padding-top:16px;gap:7px}
  .history-list{margin-top:24px}
  .history-list>div{grid-template-columns:minmax(0,1fr);gap:11px;padding:20px 0}
- .dir-intro{text-align:left}
- .dir-intro .wrap{justify-items:start}
+ .dir-head{justify-items:center;text-align:center}
+ .doc-head{text-align:center}
+ .doc-head .wrap{justify-items:center}
  .directory thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .directory table,.directory tbody,.directory tr,.directory tbody th,.directory tbody td{display:block;width:auto;height:auto}
  .directory tbody{border-top:1px solid var(--paper-rule)}
@@ -618,7 +646,9 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .preview-area,.preview-area img{max-height:calc(100dvh - 28px - 140px)}
 }
 
+/* ============ below 600. Three portraits across leave room for one word a line */
 @media(max-width:599px){
+ .personName,.personType{word-spacing:100vw}
  .reactions li{aspect-ratio:342/334}
  .reactions blockquote p{min-height:0}
 }

@@ -11,7 +11,7 @@ const ITEMS = [
   // OLG-545 (Dec 17). The sections of the v2 home page. Align, Decode and
   // Ask are gone from it, so those links had nowhere to land.
   { label: "Inside Ology", id: "inside" },
-  { label: "Investor library", id: "library" },
+  { label: "Investor profiles", id: "library" },
   { label: "FAQ", id: "faq" },
 ];
 

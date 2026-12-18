@@ -28,6 +28,10 @@ export type Investor = {
     credit: string;
     source: string;
     edits: string;
+    /** How the square file sits in its frame, so every face shares one eye line (halfway down) and one size.
+        zoom is the file's width over the frame's. x and y are the left and top of the shown part, as a share of the frame.
+        The file itself is never recut. */
+    frame: { zoom: number; x: number; y: number };
     license: string;
     licenseUrl: string | null;
   };
@@ -46,7 +50,8 @@ export const INVESTOR_POOL: Investor[] = [
       size: 512,
       credit: "Caroline Wood",
       source: "https://commons.wikimedia.org/wiki/File:Cathie_Wood_ARK_Invest_Photo.jpg",
-      edits: "Cropped.",
+      edits: "Cropped. Shown in black and white.",
+      frame: { zoom: 1.85, x: 0.5604, y: 0.1214 },
       license: "CC BY-SA 4.0",
       licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     },
@@ -62,7 +67,8 @@ export const INVESTOR_POOL: Investor[] = [
       size: 512,
       credit: "ReasonTV",
       source: "https://commons.wikimedia.org/wiki/File:Michael_Saylor_2022.png",
-      edits: "Cropped.",
+      edits: "Cropped. Shown in black and white.",
+      frame: { zoom: 1.06, x: 0.06, y: 0.0321 },
       license: "CC BY 3.0",
       licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
     },
@@ -78,7 +84,8 @@ export const INVESTOR_POOL: Investor[] = [
       size: 512,
       credit: "Anderseidesvik",
       source: "https://commons.wikimedia.org/wiki/File:Jensen_Huang_Stanford_2026-04-30_010_%28cropped%29.jpg",
-      edits: "Cropped.",
+      edits: "Cropped. Shown in black and white.",
+      frame: { zoom: 1.137, x: 0, y: 0.1197 },
       license: "CC BY-SA 4.0",
       licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     },

@@ -65,7 +65,7 @@ const inPage = [...page.matchAll(/<a href="#(\w+)"/g)].map((m) => m[1]);
 // OLG-555 (Dec 18). The menu is one list, used by the bar and by the phone
 // menu. Archetypes now opens the directory page.
 const nav = [...page.matchAll(/\{ href: "([^"]+)", label: "([^"]+)" \}/g)].map((m) => `${m[2]}>${m[1]}`);
-ok("the home menu lists Inside Ology, Archetypes, Investor library, Financial astrology and FAQ", nav.join() === "Inside Ology>#inside,Archetypes>/archetypes,Investor library>#library,Financial astrology>/financial-astrology,FAQ>#faq", nav);
+ok("the home menu lists Inside Ology, Archetypes, Investor profiles, Financial astrology and FAQ", nav.join() === "Inside Ology>#inside,Archetypes>/archetypes,Investor profiles>#library,Financial astrology>/financial-astrology,FAQ>#faq", nav);
 ok("every in-page menu link has a section to land on", [...nav.map((n) => n.split(">")[1]).filter((h) => h.startsWith("#")).map((h) => h.slice(1)), ...inPage].every((id) => page.includes(`id="${id}"`)), inPage);
 const menus = [...header.matchAll(/\{ label: "([\w ]+)", id: "(\w+)" \}/g)].map((m) => m[2]);
 ok("the header of Privacy and Terms links only to sections the home page has", menus.length === 3 && menus.every((id) => page.includes(`id="${id}"`)), menus);
