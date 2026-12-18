@@ -21,8 +21,8 @@ export default function ArchetypesPage() {
 
       <main id="main">
         <section className="dir-intro" aria-labelledby="dirTitle">
-          <div className="wrap xl">
-            <p className="eyebrow sky">Trader archetypes</p>
+          <div className="wrap">
+            <p className="eyebrow">Trader archetypes</p>
             <h1 id="dirTitle">
               One selloff. <span>Three reactions.</span>
             </h1>
@@ -31,7 +31,7 @@ export default function ArchetypesPage() {
         </section>
 
         <section className="reactions" aria-label="Three reactions to one selloff">
-          <div className="wrap xl">
+          <div className="wrap">
             <ul>
               {REACTIONS.map((r, i) => (
                 <li key={r.slug}>
@@ -62,7 +62,7 @@ export default function ArchetypesPage() {
         </section>
 
         <section className="directory" aria-labelledby="allTitle">
-          <div className="wrap xl">
+          <div className="wrap">
             <div className="dir-head">
               <h2 id="allTitle">The 15 archetypes</h2>
               <p>Each archetype comes with a question you can bring to your next journal entry.</p>

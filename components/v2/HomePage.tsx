@@ -35,17 +35,21 @@ import {
 
 const PRODUCT = "/v2/product";
 
-// Inside Ology. One crop per view per layout, each taken from the live beta
-// (beta.ologyapp.com) in the Jordan demonstration account. Each file is one
-// whole card with its own edge and nothing redrawn, so the type in it is the
-// app's own. The desktop five were taken on Dec 18, 2026 with the card at
-// 776 px, the width the page shows it, so the picture and the row of tabs
-// above it share one width and the picture is shown at the app's own size.
-// The phone five are the Dec 17 crops at the app's phone layout. `css` is the
-// card's width in the app. The desktop five sit in their own folder so no
-// cache can hand back an older picture under the same address. These ten
-// files are the only product pictures in public/. The enlarged view shows the same file and nothing more.
-type Crop = { src: string; w: number; h: number; css: number };
+// Inside Ology. One picture per view per layout, each taken from the live beta
+// (beta.ologyapp.com) in the Jordan demonstration account, with nothing redrawn,
+// so the type in it is the app's own.
+// The wide five were taken on Dec 18, 2026 at the app's desktop layout, 1440
+// wide with the side menu open, and follow the compositions on the Figma final
+// page. The Observatory is the whole window. Trade DNA and Days like today are
+// one full-width card each. Weekly climate and the Journal are the app's own
+// row of two cards. Every one is shown at the full width of the column, which
+// is also the width of the row of tabs.
+// The phone five are the Dec 17 crops at the app's phone layout.
+// `css` is the picture's width in the app. The wide five sit in their own
+// folder so no cache can hand back an older picture under the same address.
+// These ten files are the only product pictures in public/. The enlarged view
+// shows the same file and nothing more.
+type Crop = { src: string; w: number; h: number; css: number; window?: boolean };
 
 type View = {
   name: string;
@@ -65,10 +69,10 @@ const VIEWS: View[] = [
     compact: "Overview",
     icon: <ObservatoryIcon />,
     title: "A day in the Observatory",
-    body: "Start with the day’s reading for your chart. The row beneath it shows which of your five Trade DNA dimensions are heightened today.",
+    body: "Read your daily insight alongside your watchlist. Compare how the day feels to you with what’s happening in the market.",
     phoneBody: "Start with the day’s reading for your chart.",
-    alt: "Today’s reading in the Observatory, with five Trade DNA markers beneath it.",
-    desktop: { src: `${PRODUCT}/desktop/observatory.png`, w: 1433, h: 838, css: 776 },
+    alt: "The Observatory in the Ology app. Today’s reading and quote, with the watchlist, Clarity Index and market mood beneath.",
+    desktop: { src: `${PRODUCT}/wide/observatory.png`, w: 2832, h: 1650, css: 1416, window: true },
     phone: { src: `${PRODUCT}/phone/observatory.png`, w: 916, h: 1174, css: 458 },
   },
   {
@@ -79,7 +83,7 @@ const VIEWS: View[] = [
     body: "Two traders can share an archetype and handle pressure very differently. Trade DNA goes into the details of your own reading.",
     phoneBody: "See how you approach risk, pressure and conviction.",
     alt: "A trader’s five Trade DNA dimensions, Risk, Pressure, Conviction, Discipline and Horizon.",
-    desktop: { src: `${PRODUCT}/desktop/trade-dna.png`, w: 1191, h: 1008, css: 776 },
+    desktop: { src: `${PRODUCT}/wide/trade-dna.png`, w: 1533, h: 784, css: 1057 },
     phone: { src: `${PRODUCT}/phone/trade-dna.png`, w: 864, h: 1390, css: 457 },
   },
   {
@@ -89,8 +93,8 @@ const VIEWS: View[] = [
     title: "The week ahead",
     body: "Look through the week’s planetary events. Open a day to see the times and which parts of your Trade DNA come up.",
     phoneBody: "See the timing windows for the week ahead.",
-    alt: "A week of planetary events in Weekly climate.",
-    desktop: { src: `${PRODUCT}/desktop/weekly-climate.png`, w: 1552, h: 756, css: 776 },
+    alt: "Weekly climate, seven days of planetary events, beside the hours of the selected day.",
+    desktop: { src: `${PRODUCT}/wide/weekly-climate.png`, w: 2117, h: 932, css: 1058 },
     phone: { src: `${PRODUCT}/phone/weekly-climate.png`, w: 916, h: 866, css: 458 },
   },
   {
@@ -101,7 +105,7 @@ const VIEWS: View[] = [
     body: "Look back at days with similar conditions. See what the market did and what you recorded in your journal at the time.",
     phoneBody: "Read today’s conditions alongside your trading tendencies.",
     alt: "Days like today in Daily Insight, with what the sky did and what the market did.",
-    desktop: { src: `${PRODUCT}/desktop/daily-insight.png`, w: 1088, h: 1104, css: 776 },
+    desktop: { src: `${PRODUCT}/wide/daily-insight.png`, w: 1494, h: 804, css: 1060 },
     phone: { src: `${PRODUCT}/phone/daily-insight.png`, w: 916, h: 1664, css: 458 },
   },
   {
@@ -111,37 +115,34 @@ const VIEWS: View[] = [
     title: "The days you stayed out count, too.",
     body: "Record what you decided, how you felt and whether you followed your plan. You can log a day even when you didn’t trade.",
     phoneBody: "Record what you did, how you felt and whether you followed your plan.",
-    alt: "A journal entry with choices for the decision, the plan and how it felt.",
-    desktop: { src: `${PRODUCT}/desktop/journal.png`, w: 1486, h: 808, css: 776 },
+    alt: "Today’s journal entry, with choices for the decision, the plan and how it felt, beside a count of entries so far.",
+    desktop: { src: `${PRODUCT}/wide/journal.png`, w: 2118, h: 718, css: 1059 },
     phone: { src: `${PRODUCT}/phone/journal.png`, w: 916, h: 842, css: 458 },
   },
 ];
 
 // The frame every desktop crop sits in, the size the design gives it.
-const STAGE = { w: 776, h: 452 };
-
-// The crop at the width it is shown. Phones get the app's phone layout,
-// wider screens its desktop card. --ar and --par hold each card's shape, so
-// the space is kept before the picture arrives. A desktop card taller than
-// the frame is shown from its top and fades out at the foot; the enlarged
-// view shows all of it.
+// The picture at the width it is shown. Phones get the app's phone layout,
+// wider screens its desktop layout. --ar and --par hold each picture's shape,
+// so the space is kept before the picture arrives. --nw is the width the
+// enlarged view opens at, the app's own size where the window allows.
 function ProductCrop({ view, first }: { view: View; first: boolean }) {
   const d = view.desktop;
   const m = view.phone;
-  const wide = "(max-width: 1239px) min(92vw, 776px), 776px";
+  const wide = "(max-width: 1239px) min(92vw, 776px), 752px";
   const narrow = `min(92vw, ${m.css}px)`;
   const { props } = getImageProps({ src: d.src, width: d.w, height: d.h, alt: view.alt, sizes: wide, quality: 90, loading: first ? "eager" : "lazy" });
   const phone = getImageProps({ src: m.src, width: m.w, height: m.h, alt: "", sizes: narrow, quality: 90 }).props.srcSet;
-  const shown = (d.h / d.w) * STAGE.w;
   return (
     <picture
-      data-tall={shown > STAGE.h + 2 ? "" : undefined}
+      data-window={d.window ? "" : undefined}
       style={
         {
           "--ar": (d.w / d.h).toFixed(4),
           "--par": (m.w / m.h).toFixed(4),
           "--pw": `${m.css}px`,
-          "--zw": `${Math.round(d.css * 1.5)}px`,
+          "--nw": `${Math.min(d.css, 1082)}px`,
+          "--zw": `${Math.round(Math.min(d.css, 1082) * 1.4)}px`,
           "--pzw": `${Math.round(m.css * 1.35)}px`,
         } as React.CSSProperties
       }
@@ -316,8 +317,8 @@ export default function HomePage() {
           </section>
 
           <section id="inside" aria-labelledby="insideTitle">
-            <div className="wrap wide">
-              <div className="inside-head">
+            <div className="wrap">
+              <div className="inside-head cols">
                 <h2 id="insideTitle">Inside Ology</h2>
                 <div role="tablist" aria-label="Explore the product">
                   {VIEWS.map((v, i) => (
@@ -339,7 +340,7 @@ export default function HomePage() {
                 </div>
               </div>
               {VIEWS.map((v, i) => (
-                <div key={v.name} className="panel" role="tabpanel" id={`panel${i}`} aria-labelledby={`tab${i}`} data-view={v.name} data-off={i !== 0 ? "" : undefined}>
+                <div key={v.name} className="panel cols" role="tabpanel" id={`panel${i}`} aria-labelledby={`tab${i}`} data-view={v.name} data-off={i !== 0 ? "" : undefined}>
                   <div className="explain">
                     <h3>{v.title}</h3>
                     <p className="wide-copy">{v.body}</p>
@@ -360,7 +361,7 @@ export default function HomePage() {
           </section>
 
           <section id="intelligence" aria-labelledby="oiTitle">
-            <div className="wrap">
+            <div className="wrap halves">
               <div className="oi-copy">
                 <p className="eyebrow with-mark">
                   <OrbitIcon size={25} />
@@ -370,65 +371,55 @@ export default function HomePage() {
                 <p>Ask Ology about a decision. It can point you back to the words you used at the time.</p>
               </div>
 
-              {/* An illustration, set in type. It is no screen of the product, collects nothing and is no live chat.
-                  The words are demo data from the Jordan demonstration journal. */}
-              <figure className="oi-scene" aria-label="An illustrative conversation with Ology Intelligence, from a demo account">
-                <svg className="oi-orbits" aria-hidden="true" viewBox="-200 -200 400 400" fill="none">
-                  <defs>
-                    <linearGradient id="oiRing" x1="0" y1="0" x2="1" y2="1">
-                      <stop stopColor="#D9EDF8" stopOpacity=".7" />
-                      <stop offset=".45" stopColor="#B7D9F5" stopOpacity=".12" />
-                      <stop offset="1" stopColor="#DDEAFB" stopOpacity=".5" />
-                    </linearGradient>
-                  </defs>
-                  <g stroke="url(#oiRing)" strokeWidth=".8">
-                    <circle r="84" />
-                    <circle r="132" />
-                    <circle r="188" />
-                  </g>
-                  <g fill="#DBEEFF">
-                    <circle cx="-181.6" cy="-48.7" r="1.9" />
-                    <circle cx="-42" cy="-183.2" r="1.3" />
-                  </g>
-                </svg>
+              {/* A conversation drawn for the page. It is no screen of the product, takes no input, collects nothing
+                  and is no live chat. The words are demo data from the Jordan demonstration journal. */}
+              <figure className="oi-card" aria-label="An illustrative conversation with Ology Intelligence, from a demo account">
+                <figcaption>
+                  <span className="oi-mark" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the official orbit mark, served as it is */}
+                    <img src={MARK} width={22} height={22} alt="" loading="lazy" />
+                  </span>
+                  Ology Intelligence
+                  <small>
+                    Jordan’s journal <i aria-hidden="true">·</i> Demo account
+                  </small>
+                </figcaption>
                 <p className="oi-ask">
                   <span className="sr">A member asks. </span>Why did I break my plan both times?
                 </p>
-                <ol className="oi-thread">
-                  <li className="oi-entry">
-                    <time dateTime="2026-10-30">Oct 30</time>
-                    <span>Eager to get in</span>
-                  </li>
-                  <li className="oi-entry">
-                    <time dateTime="2026-11-05">Nov 05</time>
-                    <span>Trying to recover a loss</span>
-                  </li>
-                  <li className="oi-reply">
-                    <span className="oi-who">
-                      <span className="oi-mark" aria-hidden="true">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- the official orbit mark, served as it is */}
-                        <img src={MARK} width={22} height={22} alt="" loading="lazy" />
-                      </span>
-                      Ology Intelligence
-                    </span>
-                    <p>Both entries mention feeling rushed. When did you first notice that feeling?</p>
-                  </li>
-                </ol>
-                <figcaption>
-                  <span>Jordan’s journal</span>
-                  <span>Demo account</span>
-                </figcaption>
+                <div className="oi-answer">
+                  <p className="eyebrow">From your journal</p>
+                  <ol className="oi-sources">
+                    <li>
+                      <time dateTime="2026-10-30">Oct 30</time>
+                      <span>Eager to get in</span>
+                    </li>
+                    <li>
+                      <time dateTime="2026-11-05">Nov 05</time>
+                      <span>Trying to recover a loss</span>
+                    </li>
+                  </ol>
+                  <p className="oi-says">
+                    <span className="sr">Ology Intelligence answers. </span>Both entries mention feeling rushed. When did you first notice that feeling?
+                  </p>
+                </div>
+                <div className="oi-composer" aria-hidden="true">
+                  Ask about a decision
+                  <i>
+                    <Icon d="M12 19V5M5.5 11.5 12 5l6.5 6.5" size={18} />
+                  </i>
+                </div>
               </figure>
             </div>
           </section>
 
           <section id="library" aria-labelledby="libraryTitle">
             <div className="wrap">
-              <div className="library-grid">
+              <div className="library-grid cols">
                 <div className="library-copy">
                   <h2 id="libraryTitle">Investor library</h2>
                   <p>Choose a portrait to see the investor’s archetype.</p>
-                  <JoinCta location="library" className="glass mid">
+                  <JoinCta location="library" className="glass">
                     Join to see the full library
                   </JoinCta>
                 </div>
@@ -458,14 +449,10 @@ export default function HomePage() {
           </section>
 
           <section className="teaser" aria-labelledby="teaserTitle">
-            <div className="wrap">
+            <div className="wrap halves">
               <div className="teaser-copy">
                 <p className="eyebrow dim">Ology guide</p>
-                <h2 id="teaserTitle">
-                  Financial astrology
-                  <br />
-                  for traders
-                </h2>
+                <h2 id="teaserTitle">Financial astrology for traders</h2>
                 <p>Read one trader’s chart through all five Trade DNA dimensions, then see what researchers studied about the Moon and markets.</p>
                 <Link className="arrow-link" href="/financial-astrology">
                   Read the guide <Icon d={ARROW_RIGHT} size={21} />
@@ -483,7 +470,7 @@ export default function HomePage() {
           </section>
 
           <section id="faq" aria-labelledby="faqTitle">
-            <div className="wrap faq-grid">
+            <div className="wrap faq-grid cols">
               <h2 id="faqTitle">Questions</h2>
               <div className="qs">
                 {faqsList.map((f) => {
@@ -513,7 +500,7 @@ export default function HomePage() {
           <Invite title="Your own reading" body="Start with your birth date and birthplace. Add the time if you know it." location="close" />
         </main>
 
-        <SiteFooter narrow />
+        <SiteFooter />
       </div>
 
       {/* ---------- what the buttons above open. All of it is on the page from the start. */}
@@ -530,7 +517,7 @@ export default function HomePage() {
           ))}
         </nav>
         <div className="menu-end">
-          <JoinCta location="menu" className="glass mid" />
+          <JoinCta location="menu" className="glass" />
           <a href={SIGNIN_URL}>Sign in</a>
         </div>
       </dialog>
@@ -607,7 +594,7 @@ export default function HomePage() {
           );
         })}
         <div className="profile-cta">
-          <JoinCta location="investor" className="glass mid">
+          <JoinCta location="investor" className="glass">
             Join to see the full library
           </JoinCta>
           <small>Ology’s interpretation of public birth data. No endorsement implied.</small>

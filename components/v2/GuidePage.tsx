@@ -48,19 +48,15 @@ export default function GuidePage() {
       <a className="skip" href="#guide">
         Skip to content
       </a>
-      <BackBar location="guide_nav" narrow />
+      <BackBar location="guide_nav" />
 
       <main id="guide">
         <article>
           <div className="cover">
-            <div className="wrap">
+            <div className="wrap halves">
               <div className="cover-copy">
                 <p className="eyebrow dim">Ology guide</p>
-                <h1>
-                  Financial astrology
-                  <br />
-                  for traders
-                </h1>
+                <h1>Financial astrology for traders</h1>
                 <p>Financial astrology is the practice of comparing planetary cycles with events in financial markets.</p>
                 <p>At Ology, we start with the birth chart of the person making the trade.</p>
               </div>
@@ -78,7 +74,7 @@ export default function GuidePage() {
           </div>
 
           <div className="reading-room">
-            <div className="wrap guide-frame">
+            <div className="wrap guide-frame cols">
               <aside>
                 <div className="contents">
                   <p className="eyebrow dim">In this guide</p>
@@ -153,11 +149,7 @@ export default function GuidePage() {
                 </section>
 
                 <section id="history">
-                  <h2>
-                    Financial astrology in print
-                    <br />
-                    and research
-                  </h2>
+                  <h2>Financial astrology in print and research</h2>
                   <p>These records range from an astrologer’s own account to two published studies of lunar phases and markets.</p>
                   <div className="history-list">
                     {HISTORY.map((row) => (

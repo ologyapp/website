@@ -16,27 +16,27 @@ export function Wordmark({ w = 120, h = 50, lazy = false }: { w?: number; h?: nu
 }
 
 /** The bar of the guide, the directory and the legal pages. The way home, and the one way in. */
-export function BackBar({ location, narrow = false }: { location: JoinLocation; narrow?: boolean }) {
+export function BackBar({ location }: { location: JoinLocation }) {
   return (
     <header className="backbar">
-      <div className={narrow ? "wrap" : "wrap wide"}>
+      <div className="wrap">
         <Link className="home-mark" href="/" aria-label="Ology home" prefetch={false}>
           <Wordmark />
         </Link>
         <Link className="back" href="/" prefetch={false}>
           <Icon d={ARROW_LEFT} size={21} /> Back to Ology
         </Link>
-        <JoinCta location={location} className="glass mid" />
+        <JoinCta location={location} className="glass small" />
       </div>
     </header>
   );
 }
 
 /** The foot of the home page, the directory and the legal pages. */
-export function SiteFooter({ narrow = false }: { narrow?: boolean }) {
+export function SiteFooter() {
   return (
     <footer className="foot">
-      <div className={narrow ? "wrap" : "wrap wide"}>
+      <div className="wrap">
         <div className="foot-row">
           <Link href="/" aria-label="Ology home" prefetch={false}>
             <Wordmark lazy />

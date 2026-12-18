@@ -43,18 +43,18 @@ export default function LegalPage({
 
       <main id="main">
         <div className="doc-head">
-          <div className="wrap xl">
-            <p className="eyebrow sky">{effective}</p>
+          <div className="wrap">
+            <p className="eyebrow">{effective}</p>
             <h1>{title}</h1>
             <p>{intro}</p>
-            <Link className="arrow-link sky" href={other.href} prefetch={false}>
+            <Link className="arrow-link" href={other.href} prefetch={false}>
               {other.label} <Icon d={ARROW_RIGHT} size={21} />
             </Link>
           </div>
         </div>
 
         <div className="doc">
-          <div className="wrap xl">
+          <div className="wrap cols">
             <nav className="doc-contents" aria-label="On this page">
               <p className="eyebrow ink">
                 <span className="wide-copy">On this page</span>
