@@ -9,8 +9,9 @@
 // first touch tags (lib/joinHref.ts). The reference page rewrote them with
 // a shortcut that marked every untagged visitor "website".
 
-// The wheel advances only when the visitor turns it (OLG-555). Nothing on
-// these pages moves on a timer.
+// The wheel advances only when the visitor turns it (OLG-555). No script
+// here runs on a timer. The gentle motion of the pages (Christina, Dec 18) is
+// drawn by the stylesheet. This file only tells it when a block has arrived.
 
 export function enhance(doc: Document): () => void {
   const root = doc.querySelector<HTMLElement>(".o2");
@@ -31,6 +32,48 @@ export function enhance(doc: Document): () => void {
   // data-off (styled display none), so that with scripts off a plain style
   // can lay every one of them open.
   const setOff = (el: HTMLElement, off: boolean) => (off ? el.setAttribute("data-off", "") : el.removeAttribute("data-off"));
+
+  // ---------- gentle motion, on every page
+  // A block that starts below the screen waits, then eases in as it arrives.
+  // A block already on screen at load is never hidden, so nothing flashes.
+  // With scripts off, or where the visitor asks for reduced motion, nothing
+  // waits and everything is simply there. No word, link or size changes.
+  const ARRIVES =
+    "#inside .inside-head, #inside .panel, .oi-copy, .oi-card, .library-copy > *, .portraits .profile, .byline, .teaser-copy, .moons, " +
+    "#faq h2, .qs .q, .invite .wrap > *, .reactions li, .context, .dir-head, .directory table, .directory .arrow-link, .chapters > section";
+  if (!win.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in win) {
+    const arrive = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          arrive.unobserve(el);
+          el.classList.remove("wait");
+          // Once it has settled, the block goes back to its own hover and focus transitions.
+          el.addEventListener("transitionend", (t) => t.target === el && t.propertyName === "transform" && el.classList.remove("reveal"), { signal });
+        }
+      },
+      { rootMargin: "0px 0px -9% 0px" },
+    );
+    const order = new Map<Element, number>();
+    for (const el of all(ARRIVES)) {
+      if (el.getBoundingClientRect().top < win.innerHeight) continue;
+      const parent = el.parentElement!;
+      const n = order.get(parent) ?? 0;
+      order.set(parent, n + 1);
+      el.style.setProperty("--d", `${Math.min(n, 4) * 90}ms`);
+      el.classList.add("reveal", "wait");
+      arrive.observe(el);
+    }
+    cleanups.push(() => arrive.disconnect());
+    // The planets and the glow of the opening rest while the opening is off screen.
+    const hero = $(".hero");
+    if (hero) {
+      const idle = new IntersectionObserver(([e]) => hero.classList.toggle("resting", !e.isIntersecting));
+      idle.observe(hero);
+      cleanups.push(() => idle.disconnect());
+    }
+  }
 
   // ---------- tabs, on both pages
   function chooseTab(tab: HTMLElement) {
