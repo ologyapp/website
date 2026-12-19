@@ -1,4 +1,4 @@
-import { BETA_URL, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 // OLG-545. One linked graph in place of three loose blocks. The company,
 // the site and the product each carry an @id and point at one another, so
@@ -20,7 +20,7 @@ export default function StructuredData() {
         legalName: "Ology Intelligence, Inc.",
         alternateName: ["Ology Intelligence", "ologyapp"],
         url: SITE_URL,
-        logo: { "@type": "ImageObject", url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630 },
+        logo: { "@type": "ImageObject", url: `${SITE_URL}/v2/brand/ology-mark-512.png`, width: 512, height: 512 },
         email: "hello@ologyapp.com",
         sameAs: [
           "https://x.com/OlogyHQ",
@@ -40,21 +40,27 @@ export default function StructuredData() {
         publisher: { "@id": ORG },
       },
       {
-        "@type": "SoftwareApplication",
+        // OLG-545 (Dec 17). The product is a web application, and every
+        // line here is on the home page. Free, in beta, for adults in the
+        // United States.
+        "@type": "WebApplication",
         "@id": APP,
         name: "Ology",
-        url: BETA_URL,
+        url: SITE_URL,
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
+        browserRequirements: "Requires JavaScript",
         publisher: { "@id": ORG },
+        isAccessibleForFree: true,
         offers: {
           "@type": "Offer",
           price: "0",
           priceCurrency: "USD",
-          description: "Free beta, limited seats",
+          description: "Free beta for people 18 and older in the United States",
+          eligibleRegion: { "@type": "Country", name: "United States" },
         },
         description:
-          "A personal archetype and Trade DNA, a daily timing read, a calendar of the sky beside the market, and a journal for your own record.",
+          "Ology is a behavioral timing engine for markets, built on financial astrology. It brings your birth chart, the day’s planetary positions, market context and your own trading journal together so you can look for patterns in your decisions.",
       },
     ],
   };

@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import StructuredData from "@/components/StructuredData";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import MotionPrefs from "@/components/MotionPrefs";
 import { SITE_URL } from "@/lib/site";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const isVercelPreview =
   process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
@@ -78,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} scroll-smooth h-full antialiased`}
+      className="scroll-smooth h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
         {" "}

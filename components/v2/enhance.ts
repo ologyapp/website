@@ -1,0 +1,395 @@
+// OLG-545, OLG-555. What the public pages do once a script may run.
+//
+// Everything here works on what the server already wrote. It adds no words
+// and fetches nothing but pictures the visitor asks for. Every listener is
+// tied to one signal, so leaving the page removes all of them.
+//
+// What it does NOT do, on purpose. It never touches the join links. Those
+// are the site's own JoinLink, which carries the referral code and the
+// first touch tags (lib/joinHref.ts). The reference page rewrote them with
+// a shortcut that marked every untagged visitor "website".
+
+// The wheel advances only when the visitor turns it (OLG-555). No script
+// here runs on a timer. The gentle motion of the pages (Christina, Dec 18) is
+// drawn by the stylesheet. This file only tells it when a block has arrived.
+
+export function enhance(doc: Document): () => void {
+  const root = doc.querySelector<HTMLElement>(".o2");
+  if (!root) return () => {};
+  const ac = new AbortController();
+  const { signal } = ac;
+  const win = doc.defaultView!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s);
+  const all = <T extends HTMLElement = HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
+  const on = <K extends keyof HTMLElementEventMap>(
+    el: EventTarget | null | undefined,
+    type: K | string,
+    fn: (e: HTMLElementEventMap[K]) => void,
+    opts: AddEventListenerOptions = {},
+  ) => el?.addEventListener(type, fn as EventListener, { ...opts, signal });
+  const cleanups: Array<() => void> = [() => ac.abort()];
+  // One of a set is shown and the rest are off. The pages mark that with
+  // data-off (styled display none), so that with scripts off a plain style
+  // can lay every one of them open.
+  const setOff = (el: HTMLElement, off: boolean) => (off ? el.setAttribute("data-off", "") : el.removeAttribute("data-off"));
+
+  // ---------- gentle motion, on every page
+  // A block that starts below the screen waits, then eases in as it arrives.
+  // A block already on screen at load is never hidden, so nothing flashes.
+  // With scripts off, or where the visitor asks for reduced motion, nothing
+  // waits and everything is simply there. No word, link or size changes.
+  const ARRIVES =
+    "#inside .inside-head, #inside .panel, .oi-copy, .oi-card, .library-copy > *, .portraits .profile, .byline, .teaser-copy, .moons, " +
+    "#faq h2, .qs .q, .invite .wrap > *, .reactions li, .context, .dir-head, .directory table, .directory .arrow-link, .chapters > section";
+  if (!win.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in win) {
+    const arrive = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          arrive.unobserve(el);
+          el.classList.remove("wait");
+          // Once it has settled, the block goes back to its own hover and focus transitions.
+          el.addEventListener("transitionend", (t) => t.target === el && t.propertyName === "transform" && el.classList.remove("reveal"), { signal });
+        }
+      },
+      { rootMargin: "0px 0px -9% 0px" },
+    );
+    const order = new Map<Element, number>();
+    for (const el of all(ARRIVES)) {
+      if (el.getBoundingClientRect().top < win.innerHeight) continue;
+      const parent = el.parentElement!;
+      const n = order.get(parent) ?? 0;
+      order.set(parent, n + 1);
+      el.style.setProperty("--d", `${Math.min(n, 4) * 90}ms`);
+      el.classList.add("reveal", "wait");
+      arrive.observe(el);
+    }
+    cleanups.push(() => arrive.disconnect());
+    // The planets and the glow of the opening rest while the opening is off screen.
+    const hero = $(".hero");
+    if (hero) {
+      const idle = new IntersectionObserver(([e]) => hero.classList.toggle("resting", !e.isIntersecting));
+      idle.observe(hero);
+      cleanups.push(() => idle.disconnect());
+    }
+  }
+
+  // ---------- tabs, on both pages
+  function chooseTab(tab: HTMLElement) {
+    for (const b of Array.from(tab.parentElement!.querySelectorAll<HTMLElement>("[role=tab]"))) {
+      b.setAttribute("aria-selected", String(b === tab));
+      b.tabIndex = b === tab ? 0 : -1;
+      const panel = doc.getElementById(b.getAttribute("aria-controls") ?? "");
+      if (panel) setOff(panel, b !== tab);
+    }
+  }
+  for (const bar of all("[role=tablist]")) {
+    const items = Array.from(bar.querySelectorAll<HTMLElement>("[role=tab]"));
+    items.forEach((t, i) => {
+      on(t, "click", () => chooseTab(t));
+      on(t, "keydown", (e) => {
+        const to = ({ ArrowLeft: (i + items.length - 1) % items.length, ArrowRight: (i + 1) % items.length, Home: 0, End: items.length - 1 } as Record<string, number>)[e.key];
+        if (to != null) {
+          e.preventDefault();
+          chooseTab(items[to]);
+          items[to].focus({ preventScroll: true });
+        }
+      });
+    });
+  }
+
+  // ---------- the guide's contents list follows the reader
+  const chapterLinks = all<HTMLAnchorElement>("[data-chapter]");
+  const sections = chapterLinks.map((a) => doc.getElementById(a.dataset.chapter!)!).filter(Boolean);
+  function setChapter() {
+    if (!sections.length) return;
+    let now = sections[0];
+    for (const part of sections) if (part.getBoundingClientRect().top < Math.min(280, win.innerHeight * 0.36)) now = part;
+    if (win.scrollY + win.innerHeight >= doc.body.scrollHeight - 8) now = sections[sections.length - 1];
+    chapterLinks.forEach((a) => {
+      if (a.dataset.chapter === now.id) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  chapterLinks.forEach((a, i) =>
+    on(a, "click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      win.history.replaceState(null, "", `#${sections[i].id}`);
+      sections[i].scrollIntoView();
+      sections[i].setAttribute("tabindex", "-1");
+      sections[i].focus({ preventScroll: true });
+    }),
+  );
+  if (sections.length) {
+    setChapter();
+    on(win, "scroll", setChapter, { passive: true });
+    on(win, "resize", setChapter);
+  }
+
+  // ---------- dialogs. The browser's own, so Escape closes them and focus
+  // goes back to the control that opened them.
+  const dialogs = all<HTMLDialogElement>("dialog");
+  const show = (d: HTMLDialogElement) => {
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+  };
+  dialogs.forEach((d) => {
+    on(d.querySelector(".x"), "click", () => d.close());
+    on(d, "click", (e) => {
+      const b = d.getBoundingClientRect();
+      if (e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) d.close();
+    });
+  });
+  cleanups.push(() => dialogs.forEach((d) => d.open && d.close()));
+
+  // ---------- the directory. Each name opens that archetype's example reading.
+  const openers = all("[data-read]");
+  if (openers.length) {
+    const read = $<HTMLDialogElement>("#reading")!;
+    const readings = all("[data-reading]");
+    openers.forEach((b) =>
+      on(b, "click", () => {
+        const k = Number(b.dataset.read);
+        const now = readings[k];
+        read.style.setProperty("--tone", now.dataset.color ?? "#7fa8d4");
+        read.setAttribute("aria-label", `${now.dataset.name} reading`);
+        readings.forEach((el, i) => setOff(el, i !== k));
+        show(read);
+      }),
+    );
+  }
+
+  const home = $("#home");
+  if (!home) return () => cleanups.forEach((f) => f());
+
+  // ---------- the menu, below 1100. A sheet with the same links as the bar.
+  // A link to a part of this page closes the sheet first, then moves there.
+  const menu = $<HTMLDialogElement>("#menu")!;
+  on($("[data-open-menu]"), "click", () => show(menu));
+  menu.querySelectorAll<HTMLAnchorElement>("a").forEach((a) =>
+    on(a, "click", (e) => {
+      const hash = a.getAttribute("href") ?? "";
+      if (!hash.startsWith("#")) {
+        menu.close();
+        return;
+      }
+      e.preventDefault();
+      menu.close();
+      const to = doc.getElementById(hash.slice(1));
+      if (!to) return;
+      win.history.replaceState(null, "", hash);
+      to.scrollIntoView();
+      to.setAttribute("tabindex", "-1");
+      to.focus({ preventScroll: true });
+    }),
+  );
+  const wide = win.matchMedia("(min-width: 1100px)");
+  on(wide, "change", () => wide.matches && menu.open && menu.close());
+
+  // ---------- the wheel. It starts on the first archetype and moves only
+  // when the visitor moves it. Previous and next wrap through all fifteen.
+  const spec = $(".specimen")!;
+  const center = $(".centerpiece")!;
+  const examples = all(".example");
+  const auras = all(".aura");
+  const segments = all(".pick");
+  const travel = root.querySelector<SVGGElement>(".travel");
+  const trace = root.querySelector<SVGGElement>(".trace");
+  const etch = root.querySelector<SVGGElement>(".etch");
+  const status = $("#slideStatus")!;
+  const entries = examples.map((el) => ({ name: el.dataset.name!, tagline: el.dataset.tagline!, color: el.dataset.color!, line: el.dataset.line! }));
+  const count = entries.length;
+
+  let index = 0;
+  let angle = 0;
+
+  function loadAura(i: number) {
+    const el = auras[i];
+    if (el && !el.style.backgroundImage && el.dataset.bg) el.style.backgroundImage = `url(${el.dataset.bg})`;
+  }
+  function setHero(n: number, dir = 0) {
+    const next = (n + count) % count;
+    const a = entries[next];
+    status.textContent = `${a.name}. ${a.tagline}`;
+    if (next === index) return;
+    const step = dir || (((next - index + 22) % 15) - 7);
+    angle += step * 11;
+    index = next;
+    loadAura(index);
+    // The opening carries the tone, so the glow behind the wheel turns with it.
+    const toned = spec.closest<HTMLElement>(".hero") ?? spec;
+    toned.style.setProperty("--tone", a.color);
+    toned.style.setProperty("--tone-line", a.line);
+    travel?.style.setProperty("--turn", `${angle}deg`);
+    trace?.style.setProperty("--tilt", `${-angle * 1.7}deg`);
+    etch?.style.setProperty("--angle", `${-angle * 0.22}deg`);
+    center.setAttribute("aria-label", `View the ${a.name} reading. ${a.tagline}`);
+    examples.forEach((el, i) => {
+      el.classList.toggle("visible", i === index);
+      auras[i]?.classList.toggle("active", i === index);
+      segments[i]?.setAttribute("aria-pressed", String(i === index));
+    });
+  }
+
+  const chooser = $<HTMLDialogElement>("#chooser")!;
+  const read = $<HTMLDialogElement>("#reading")!;
+  const readings = all("[data-reading]");
+  function reading() {
+    const a = entries[index];
+    read.style.setProperty("--tone", a.color);
+    read.setAttribute("aria-label", `${a.name} reading`);
+    readings.forEach((el, i) => setOff(el, i !== index));
+    show(read);
+  }
+  all("[data-browse]").forEach((b) =>
+    on(b, "click", (e) => {
+      e.preventDefault();
+      if (read.open) read.close();
+      show(chooser);
+      const list = chooser.querySelector<HTMLElement>(".alltypes")!;
+      if (list.scrollHeight > list.clientHeight) {
+        const row = segments[index];
+        list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - row.offsetHeight) / 2;
+      }
+      segments[index]?.focus({ preventScroll: true });
+    }),
+  );
+  // Choosing a reading opens it. Closing it leaves the wheel on that archetype.
+  segments.forEach((b, i) =>
+    on(b, "click", () => {
+      chooser.close();
+      setHero(i);
+      reading();
+    }),
+  );
+  on(center, "click", reading);
+  on($(".car-prev"), "click", () => setHero(index - 1, -1));
+  on($(".car-next"), "click", () => setHero(index + 1, 1));
+  on(spec, "keydown", (e) => {
+    if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      setHero(({ ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: count - 1 } as Record<string, number>)[e.key], e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
+    }
+  });
+  // A sideways swipe turns the wheel. It never takes a vertical scroll.
+  let touch: Touch | null = null;
+  let skipClick = false;
+  const stage = $(".stage")!;
+  on(stage, "touchstart", (e) => (touch = (e as TouchEvent).touches.length === 1 ? (e as TouchEvent).touches[0] : null), { passive: true });
+  on(stage, "touchcancel", () => (touch = null));
+  on(
+    stage,
+    "touchend",
+    (e) => {
+      if (!touch) return;
+      const t = (e as TouchEvent).changedTouches[0];
+      const dx = t.clientX - touch.clientX;
+      const dy = t.clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        setHero(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+        skipClick = true;
+        win.setTimeout(() => (skipClick = false), 420);
+      }
+    },
+    { passive: true },
+  );
+  on(
+    stage,
+    "click",
+    (e) => {
+      if (skipClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        skipClick = false;
+      }
+    },
+    { capture: true },
+  );
+  // The other fourteen textures wait until the page is idle.
+  const idle = win.requestIdleCallback ?? ((f: () => void) => win.setTimeout(f, 1200));
+  idle(() => !signal.aborted && auras.forEach((_, i) => loadAura(i)));
+
+  // ---------- enlarge a preview. The same crop the page shows, larger, and
+  // nothing else. The picture is copied as it stands, both layouts, so the
+  // browser picks a sharper rendition of the same file and the view stays the
+  // one that was open. Zoom in steps the picture up and lets it move.
+  const zoom = $<HTMLDialogElement>("#zoom")!;
+  const area = $(".preview-area")!;
+  const size = $("#zoomSize")!;
+  const setSize = (big: boolean) => {
+    area.classList.toggle("closer", big);
+    size.textContent = big ? "Zoom out" : "Zoom in";
+    size.setAttribute("aria-pressed", String(big));
+    if (!big) area.scrollTop = area.scrollLeft = 0;
+  };
+  all("[data-zoom]").forEach((b) =>
+    on(b, "click", () => {
+      const panel = doc.getElementById(`panel${b.dataset.zoom}`)!;
+      const shown = panel.querySelector<HTMLElement>(".product-view picture")!;
+      const copy = shown.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll<HTMLImageElement | HTMLSourceElement>("img, source").forEach((n) => {
+        n.sizes = "96vw";
+        if (n instanceof HTMLImageElement) {
+          n.loading = "eager";
+          n.removeAttribute("fetchpriority");
+        }
+      });
+      setSize(false);
+      area.replaceChildren(copy);
+      $("#zTitle")!.textContent = panel.dataset.view ?? "Inside Ology";
+      show(zoom);
+      area.scrollTop = area.scrollLeft = 0;
+    }),
+  );
+  on(size, "click", () => setSize(!area.classList.contains("closer")));
+  on(area, "click", () => setSize(!area.classList.contains("closer")));
+  on(area, "keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setSize(!area.classList.contains("closer"));
+    }
+  });
+  on(zoom, "close", () => area.replaceChildren());
+
+  // ---------- the three investor examples
+  const person = $<HTMLDialogElement>("#person")!;
+  const people = all("[data-person-panel]");
+  let active = 0;
+  function profile(k: number) {
+    active = (k + people.length) % people.length;
+    people.forEach((el, i) => setOff(el, i !== active));
+    const p = people[active];
+    person.setAttribute("aria-label", `Investor reading, ${p.dataset.name}`);
+    person.style.setProperty("--tone", p.dataset.color!);
+    $("#count")!.textContent = `${active + 1} / ${people.length}`;
+    if (!person.open) show(person);
+    else person.scrollTop = 0;
+  }
+  all("[data-person]").forEach((b) => on(b, "click", () => profile(Number(b.dataset.person))));
+  on($("#backPerson"), "click", () => profile(active - 1));
+  on($("#nextPerson"), "click", () => profile(active + 1));
+  on(person, "keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      profile(active + (e.key === "ArrowLeft" ? -1 : 1));
+    }
+  });
+  on($("#creditsButton"), "click", () => show($<HTMLDialogElement>("#credits")!));
+
+  // ---------- an address that opens a view. The guide's See the Journal link lands here.
+  function fromHash() {
+    if (win.location.hash === "#journal") {
+      const tab = $("#tab4")!;
+      chooseTab(tab);
+      $("#inside")!.scrollIntoView({ behavior: "instant" });
+      tab.focus({ preventScroll: true });
+    }
+  }
+  fromHash();
+  on(win, "hashchange", fromHash);
+
+  return () => cleanups.forEach((f) => f());
+}

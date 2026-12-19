@@ -1,9 +1,8 @@
-"use client";
-import React from "react";
-import Footer from "./Footer";
-import SiteHeader from "./SiteHeader";
+// OLG-555. The words below are the approved text, unchanged. Only the layout
+// moved, into components/v2/LegalPage.tsx (the Figma final website page).
+import LegalPage, { type LegalSection } from "./v2/LegalPage";
 
-const policy = [
+const policy: LegalSection[] = [
   {
     title: "The short version",
     content:
@@ -96,79 +95,9 @@ const policy = [
   },
 ];
 
-function privacyPolicy() {
-  return (
-    <div className="relative flex w-full flex-col items-center">
-      <SiteHeader />
-      <main className="site-container relative flex flex-col pt-32 md:pt-40">
-        <div className="flex flex-col gap-16 lg:gap-20 mb-[101px]">
-          <div className="flex flex-col items-start lg:items-center gap-10 lg:gap-12.5">
-            <h1 className="t-h2 text-start lg:text-center">
-              Privacy Policy
-            </h1>
-            <h4 className="text-[#F8F7FC] text-start lg:text-center font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]">
-              Ology Intelligence, Inc. operates the Ology website and app. This
-              policy explains what we collect, why we collect it, and what we
-              will never do with it.
-            </h4>
-            <p className="text-[#F8F7FC] text-center font-Satoshi text-[12px] lg:text-[18px] font-normal leading-[150%]">
-              Effective November 28, 2026{" "}
-            </p>
-          </div>
+const INTRO =
+  "Ology Intelligence, Inc. operates the Ology website and app. This policy explains what we collect, why we collect it, and what we will never do with it.";
 
-          <div className="flex flex-col gap-[30px]">
-            {policy.map((section: any, index) => (
-              <div key={section.title}>
-                <div className="flex flex-col gap-[30px] mb-[20px]">
-                  <h3 className="text-[#F8F7FC] font-Recoleta text-[20px] lg:text-[24px] font-normal leading-[22px]">
-                    {section.title}
-                  </h3>
-
-                  {Array.isArray(section.content) ? (
-                    <ul className="flex flex-col gap-[16px] list-disc list-outside ml-5">
-                      {section.content.map((item: any, i: any) => (
-                        <li
-                          key={i}
-                          className="text-[#F8F7FC] font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]"
-                        >
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-[#F8F7FC] font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]">
-                      {section.content}
-                    </p>
-                  )}
-
-                  {[
-                    section.subcontent1,
-                    section.subcontent2,
-                    section.subcontent3,
-                  ]
-                    .filter(Boolean)
-                    .map((sub, i) => (
-                      <p
-                        key={i}
-                        className="text-[#F8F7FC] font-Satoshi text-[14px] lg:text-[18px] font-normal leading-[150%]"
-                      >
-                        {sub}
-                      </p>
-                    ))}
-                </div>
-
-                {index !== policy.length - 1 && (
-                  <div className="w-full h-px bg-[#7478895c] my-[40px]" />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </main>
-      <Footer />
-    </div>
-  );
+export default function PrivacyPolicy() {
+  return <LegalPage title="Privacy Policy" effective="Effective November 28, 2026" intro={INTRO} other={{ label: "Read the Terms of Service", href: "/Terms-of-service" }} jump={[2, 4, 9, 13]} sections={policy} />;
 }
-
-export default privacyPolicy;

@@ -36,16 +36,23 @@ const all = src.map((f) => bare(read(f))).join("\n");
 // ---------- one button
 for (const [label, re] of [
   ["Member login", /member log ?in/i],
-  ["the login address", /LOGIN_URL|\/signin|\/sign-in/],
-  ["Sign in as a second button", />\s*(Sign in|Log in)\s*</],
-  ["the sample card", /SampleArchetype|Sample archetype|Here is one/],
+  // OLG-545 (Christina, Dec 17). Three sweeps are retired here. The v2 brief
+  // brings Sign in back for a returning member and shows sample archetypes
+  // on the wheel. What replaces them is asserted just below.
+  ["the old sample card", /SampleArchetype|Here is one/],
 ] as const) {
   const n = (all.match(new RegExp(re.source, re.flags + "g")) ?? []).length;
   ok(`sweep, ${label} appears 0 times on the site`, n === 0, n);
 }
 ok("the sample card's file is gone", !fs.existsSync(path.join(root, "components/SampleArchetype.tsx")));
 const outside = [...all.matchAll(/https:\/\/beta\.ologyapp\.com[^"'`\s]*/g)].map((m) => m[0]);
-ok("the only beta address the site links is the one door", outside.length >= 1 && outside.every((u) => u === "https://beta.ologyapp.com" || u.startsWith("https://beta.ologyapp.com/join")), outside);
+ok("the only beta addresses the site links are the one door and sign in", outside.length >= 1 && outside.every((u) => u === "https://beta.ologyapp.com" || u.startsWith("https://beta.ologyapp.com/join")), outside);
+// OLG-545 (Dec 17). Sign in is a quiet link to the beta's own sign in page.
+// Find my trader archetype stays the one primary button.
+const site = read("lib/site.ts");
+const home = bare(read("components/v2/HomePage.tsx"));
+ok("Sign in goes to the beta's sign in page, from one address", /export const SIGNIN_URL = `\$\{BETA_URL\}\/signin`;/.test(site) && (all.match(/\/signin/g) ?? []).length === 1);
+ok("Sign in appears twice on the home page, in the bar and in the phone menu, never as the primary button", (home.match(/href=\{SIGNIN_URL\}/g) ?? []).length === 2 && /className="glass small sign-in" href=\{SIGNIN_URL\}/.test(home) && /<div className="menu-end">[\s\S]*?<a href=\{SIGNIN_URL\}>Sign in<\/a>/.test(home) && !/<JoinCta[^>]*SIGNIN_URL/.test(home));
 
 // ---------- the trader type section
 // OLG-535 (Christina, Dec 14, half an hour on). The section itself is

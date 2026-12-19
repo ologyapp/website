@@ -8,9 +8,11 @@ import JoinLink from "./JoinLink";
 // same pill and same type as the home nav, so the bar sits in the same place
 // and at the same size on every page. Links go to the home page sections.
 const ITEMS = [
-  { label: "Align", id: "align" },
-  { label: "Decode", id: "decode" },
-  { label: "Ask", id: "ask" },
+  // OLG-545 (Dec 17). The sections of the v2 home page. Align, Decode and
+  // Ask are gone from it, so those links had nowhere to land.
+  { label: "Inside Ology", id: "inside" },
+  { label: "Investor profiles", id: "library" },
+  { label: "FAQ", id: "faq" },
 ];
 
 export default function SiteHeader() {
