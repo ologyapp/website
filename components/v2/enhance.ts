@@ -218,8 +218,10 @@ export function enhance(doc: Document): () => void {
     angle += step * 11;
     index = next;
     loadAura(index);
-    spec.style.setProperty("--tone", a.color);
-    spec.style.setProperty("--tone-line", a.line);
+    // The opening carries the tone, so the glow behind the wheel turns with it.
+    const toned = spec.closest<HTMLElement>(".hero") ?? spec;
+    toned.style.setProperty("--tone", a.color);
+    toned.style.setProperty("--tone-line", a.line);
     travel?.style.setProperty("--turn", `${angle}deg`);
     trace?.style.setProperty("--tilt", `${-angle * 1.7}deg`);
     etch?.style.setProperty("--angle", `${-angle * 0.22}deg`);

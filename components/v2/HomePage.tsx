@@ -241,7 +241,12 @@ export default function HomePage() {
         </header>
 
         <main id="main">
-          <section className="hero" aria-label="Your trader archetype">
+          {/* The archetype in view colours the whole opening: the glow behind the wheel, the wheel's metal, its tagline. */}
+          <section
+            className="hero"
+            aria-label="Your trader archetype"
+            style={{ "--tone": first.color, "--tone-line": first.line ?? first.color } as React.CSSProperties}
+          >
             <div className="wrap opening">
               <div className="intro">
                 <p className="eyebrow">Financial astrology for traders</p>
@@ -262,7 +267,6 @@ export default function HomePage() {
                 role="region"
                 aria-roledescription="carousel"
                 aria-label="Trader archetypes"
-                style={{ "--tone": first.color } as React.CSSProperties}
               >
                 <div className="stage">
                   <div className="ambient" aria-hidden="true"></div>

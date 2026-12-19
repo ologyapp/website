@@ -9,8 +9,12 @@ import { Fragment } from "react";
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import { DNA_DEMO, GALLERY, GUIDE_QUESTIONS, HISTORY, type HistoryRow } from "@/lib/guide";
+import { ARCHETYPES } from "@/lib/archetypes";
 import { BackBar, DISCLAIMER, Invite, Question } from "./parts";
 import { ARROW_LEFT, ARROW_RIGHT, Icon } from "./icons";
+
+const dnaArchetype = ARCHETYPES.find((a) => a.name === DNA_DEMO.archetype);
+const dnaTone = dnaArchetype ? (dnaArchetype.line ?? dnaArchetype.color) : "#7fa8d4";
 
 const CHAPTERS = [
   { id: "trader", label: "The trader" },
@@ -107,7 +111,8 @@ export default function GuidePage() {
                     Two Volatility Wardens might handle pressure differently. Trade DNA describes five tendencies specific to your chart. Choose one to
                     see how it reads for a single trader.
                   </p>
-                  <div className="dna-box">
+                  {/* The example is one archetype, so the box glows in that archetype's accent. */}
+                  <div className="dna-box" style={{ "--tone-line": dnaTone } as React.CSSProperties}>
                     <div className="demo-label">
                       <span className="demo-name">{DNA_DEMO.archetype}</span>
                       <span className="demo-note">Demo reading</span>
