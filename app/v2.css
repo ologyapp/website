@@ -563,6 +563,8 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
 /* ============ below 1100. The glass bar and the menu take over, the opening centres */
 @media(max-width:1099px){
  .top{position:sticky;inset:auto;top:0;height:0}
+ /* The glass bar floats over the page, its foot 63 px down. Each screen's content starts below it, where an anchor link lands, so no title sits under the bar */
+ #inside,#intelligence,#library,.teaser,#faq,.invite{padding-top:max(var(--sec),84px)}
  .top .bar{position:relative;top:14px;width:min(100% - 38px,720px);height:49px;padding:0 6px 0 16px;border:1px solid #ededf224;border-radius:22px;background:#0d1220b8;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 9px 38px #0000001f}
  .top .wordmark{width:75px}
  .top .logo{display:flex;align-items:center;height:44px}
