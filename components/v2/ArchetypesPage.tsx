@@ -20,46 +20,49 @@ export default function ArchetypesPage() {
       <BackBar location="directory_nav" />
 
       <main id="main">
-        <section className="dir-intro" aria-labelledby="dirTitle">
-          <div className="wrap">
-            <p className="eyebrow">Trader archetypes</p>
-            <h1 id="dirTitle">
-              One selloff. <span>Three reactions.</span>
-            </h1>
-            <p>A stock drops sharply, then starts to recover. Three traders watch the same chart and notice different things.</p>
-          </div>
-        </section>
-
-        <section className="reactions" aria-label="Three reactions to one selloff">
-          <div className="wrap">
-            <ul>
-              {REACTIONS.map((r, i) => (
-                <li key={r.slug}>
-                  <Image
-                    src={`/v2/reactions/${r.photo.file}.jpg`}
-                    width={r.photo.w}
-                    height={r.photo.h}
-                    alt=""
-                    sizes="(max-width: 859px) 92vw, 406px"
-                    quality={75}
-                    priority={i === 0}
-                    style={{ objectPosition: r.photo.at }}
-                  />
-                  <div>
-                    <h2>{r.name}</h2>
-                    <blockquote>
-                      <p>“{r.quote}”</p>
-                    </blockquote>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="context">
-              <p>Your archetype describes a tendency. The decisions in your journal can support it, complicate it or surprise you.</p>
-              <JoinCta location="directory" className="glass" />
+        {/* The opening screen. The title and the three reactions are one screen tall together. */}
+        <div className="dir-screen">
+          <section className="dir-intro" aria-labelledby="dirTitle">
+            <div className="wrap">
+              <p className="eyebrow">Trader archetypes</p>
+              <h1 id="dirTitle">
+                One selloff. <span>Three reactions.</span>
+              </h1>
+              <p>A stock drops sharply, then starts to recover. Three traders watch the same chart and notice different things.</p>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <section className="reactions" aria-label="Three reactions to one selloff">
+            <div className="wrap">
+              <ul>
+                {REACTIONS.map((r, i) => (
+                  <li key={r.slug}>
+                    <Image
+                      src={`/v2/reactions/${r.photo.file}.jpg`}
+                      width={r.photo.w}
+                      height={r.photo.h}
+                      alt=""
+                      sizes="(max-width: 859px) 92vw, min(28vw, 500px)"
+                      quality={75}
+                      priority={i === 0}
+                      style={{ objectPosition: r.photo.at }}
+                    />
+                    <div>
+                      <h2>{r.name}</h2>
+                      <blockquote>
+                        <p>“{r.quote}”</p>
+                      </blockquote>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="context">
+                <p>Your archetype describes a tendency. The decisions in your journal can support it, complicate it or surprise you.</p>
+                <JoinCta location="directory" className="glass" />
+              </div>
+            </div>
+          </section>
+        </div>
 
         <section className="directory" aria-labelledby="allTitle">
           <div className="wrap">

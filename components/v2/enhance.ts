@@ -33,6 +33,17 @@ export function enhance(doc: Document): () => void {
   // can lay every one of them open.
   const setOff = (el: HTMLElement, off: boolean) => (off ? el.setAttribute("data-off", "") : el.removeAttribute("data-off"));
 
+  // ---------- the last screen. The closing invitation and the foot share one screen, so the
+  // invitation is the window's height less the foot's. The stylesheet carries a close default.
+  const foot = root.querySelector<HTMLElement>("footer");
+  if (foot && "ResizeObserver" in win) {
+    const fit = () => root.style.setProperty("--foot-h", `${foot.offsetHeight}px`);
+    fit();
+    const sized = new ResizeObserver(fit);
+    sized.observe(foot);
+    cleanups.push(() => sized.disconnect());
+  }
+
   // ---------- gentle motion, on every page
   // A block that starts below the screen waits, then eases in as it arrives.
   // A block already on screen at load is never hidden, so nothing flashes.
