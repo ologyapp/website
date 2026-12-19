@@ -3,11 +3,11 @@ import { preload } from "react-dom";
 import ArchetypesPage from "@/components/v2/ArchetypesPage";
 import Enhance from "@/components/v2/Enhance";
 import { JsonLd } from "@/components/StructuredData";
-import { DIRECTORY, DIRECTORY_DESCRIPTION, DIRECTORY_PUBLISHED, DIRECTORY_TITLE } from "@/lib/directory";
+import { DIRECTORY, DIRECTORY_DESCRIPTION, DIRECTORY_MODIFIED, DIRECTORY_PUBLISHED, DIRECTORY_TITLE } from "@/lib/directory";
 import { SITE_URL } from "@/lib/site";
 import "../v2.css";
 
-// OLG-555 (Christina, Dec 18). The archetype directory, the page the
+// OLG-555 (Christina, Dec 18), rebuilt as the card library in OLG-565 (Dec 19). The archetype directory, the page the
 // Archetypes link in the navigation opens. Its own title, description, share
 // picture and canonical address.
 const PATH = "/archetypes";
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}${PATH}`,
     siteName: "Ology",
     type: "website",
-    images: [{ url: "/v2/share-archetypes.jpg", width: 1200, height: 630, alt: "The 15 Ology trader archetypes" }],
+    images: [{ url: "/v2/share-archetypes.jpg", width: 1200, height: 630, alt: "Meet the 15 trader archetypes, five of the Ology archetype cards" }],
   },
   twitter: { card: "summary_large_image", title: DIRECTORY_TITLE, description: DIRECTORY_DESCRIPTION, images: ["/v2/share-archetypes.jpg"] },
 };
@@ -44,6 +44,7 @@ export default function Page() {
         name: DIRECTORY_TITLE,
         description: DIRECTORY_DESCRIPTION,
         datePublished: DIRECTORY_PUBLISHED,
+        dateModified: DIRECTORY_MODIFIED,
         inLanguage: "en-US",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         breadcrumb: { "@id": `${url}#breadcrumb` },
