@@ -42,7 +42,7 @@ export default function GuidePage() {
     width: plate.w,
     height: plate.h,
     alt: plate.alt,
-    sizes: "(max-width: 859px) 88vw, 508px",
+    sizes: "(max-width: 859px) 88vw, min(46vw, 744px)",
     quality: 75,
     loading: "eager",
     fetchPriority: "high",

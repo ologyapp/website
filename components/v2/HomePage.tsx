@@ -129,7 +129,7 @@ const VIEWS: View[] = [
 function ProductCrop({ view, first }: { view: View; first: boolean }) {
   const d = view.desktop;
   const m = view.phone;
-  const wide = "(max-width: 1239px) min(92vw, 776px), 752px";
+  const wide = "(max-width: 1239px) min(92vw, 776px), min(53vw, 1013px)";
   const narrow = `min(92vw, ${m.css}px)`;
   const { props } = getImageProps({ src: d.src, width: d.w, height: d.h, alt: view.alt, sizes: wide, quality: 90, loading: first ? "eager" : "lazy" });
   const phone = getImageProps({ src: m.src, width: m.w, height: m.h, alt: "", sizes: narrow, quality: 90 }).props.srcSet;
@@ -164,7 +164,7 @@ function Portrait({ p, at }: { p: Investor; at: "grid" | "profile" }) {
       width={p.photo.size}
       height={p.photo.size}
       alt=""
-      sizes={at === "grid" ? "(max-width: 859px) 260px, 480px" : "160px"}
+      sizes={at === "grid" ? "(max-width: 859px) 260px, 640px" : "160px"}
       loading="lazy"
     />
   );
