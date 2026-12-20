@@ -16,22 +16,7 @@ import { SIGNIN_URL } from "@/lib/site";
 import { WHEEL_SVG } from "./art";
 import JoinCta from "./JoinCta";
 import { Invite, Question, SiteFooter, Wordmark } from "./parts";
-import {
-  ARROW_RIGHT,
-  BrowseIcon,
-  CHEVRON_LEFT,
-  CHEVRON_RIGHT,
-  CLOSE,
-  DailyIcon,
-  EXPAND,
-  Icon,
-  JournalIcon,
-  OPEN,
-  ObservatoryIcon,
-  OiMark,
-  TradeDnaIcon,
-  WeekIcon,
-} from "./icons";
+import { ARROW_RIGHT, BrowseIcon, CHEVRON_LEFT, CHEVRON_RIGHT, CLOSE, DailyIcon, EXPAND, Icon, JournalIcon, OPEN, ObservatoryIcon, OiMark, TradeDnaIcon, WeekIcon, PAUSE, PLAY } from "./icons";
 
 const PRODUCT = "/v2/product";
 
@@ -310,6 +295,12 @@ export default function HomePage() {
                       ))}
                     </span>
                     <span className="read">View reading</span>
+                  </button>
+                  {/* OLG-566. The wheel moves on by itself, so it has a pause, in the free corner of its square. Hidden until
+                      the script that moves it runs. */}
+                  <button className="car-pause" type="button" aria-label="Pause the archetypes" data-state="playing" hidden>
+                    <Icon className="i-pause" d={PAUSE} size={16} sw={1.6} />
+                    <Icon className="i-play" d={PLAY} size={16} sw={1.4} />
                   </button>
                 </div>
                 <div className="controls">

@@ -126,6 +126,35 @@
   font-family: "Recoleta";
 }
 
+/* OLG-566. Safari's bars on iOS take the page's ink. See app/layout.tsx. Safari samples a fixed, full-width element at
+   least 6 px tall at either edge, even at opacity 0, so the strips are never seen, take no taps and exist only where
+   -webkit-touch-callout does, which is iOS. */
+html {
+  background-color: #0d1220;
+}
+.edge-tint {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  .edge-tint {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background-color: #0d1220;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2147483000;
+  }
+  .edge-top {
+    top: 0;
+  }
+  .edge-bottom {
+    bottom: 0;
+  }
+}
+
 /* 2. Global body styles */
 body {
   font-family: "Satoshi", "Recoleta", sans-serif; /* global font stack */

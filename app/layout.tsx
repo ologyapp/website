@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import StructuredData from "@/components/StructuredData";
 import SiteAnalytics from "@/components/SiteAnalytics";
@@ -59,6 +59,16 @@ export const metadata: Metadata = {
   },
 };
 
+// OLG-566 (Christina, Dec 20). Safari's own bars on a phone take the page's ink. Safari 26 on iOS ignores theme-color and
+// tints its top and bottom bars from what sits at the edge of the screen, so as the bands alternate the bars took the
+// colour of whichever band passed under them. Two strips of ink, fixed at the top and bottom edges and drawn only on iOS,
+// give it one colour to sample. theme-color still serves older iPhones and Chrome on Android. A website cannot remove
+// Safari's address bar, only colour it.
+export const viewport: Viewport = {
+  themeColor: "#0d1220",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -72,6 +82,8 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         {" "}
         <StructuredData />
+        <div className="edge-tint edge-top" aria-hidden="true"></div>
+        <div className="edge-tint edge-bottom" aria-hidden="true"></div>
         <MotionPrefs>{children}</MotionPrefs>
         <SiteAnalytics />
       </body>

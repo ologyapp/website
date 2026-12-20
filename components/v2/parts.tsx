@@ -4,7 +4,6 @@
 
 import Link from "next/link";
 import JoinCta, { type JoinLocation } from "./JoinCta";
-import { ARROW_LEFT, Icon } from "./icons";
 
 export const WORDMARK = "/v2/brand/ology-wordmark-inverse-lunar-haze.svg";
 export const MARK = "/v2/brand/ology-mark-inverse-lunar-haze.svg";
@@ -15,16 +14,17 @@ export function Wordmark({ w = 120, h = 50, lazy = false }: { w?: number; h?: nu
   return <img className="wordmark" src={WORDMARK} width={w} height={h} alt="Ology" loading={lazy ? "lazy" : undefined} />;
 }
 
-/** The bar of the guide, the directory and the legal pages. The way home, and the one way in. */
+/**
+ * The bar of the guide, the library and the legal pages. The Ology logo, always, and the one way in. Christina, Dec 20.
+ * The logo is the way home on every page and at every width, and Back to Ology is gone, since the browser's own back
+ * does the same.
+ */
 export function BackBar({ location }: { location: JoinLocation }) {
   return (
     <header className="backbar">
       <div className="wrap">
         <Link className="home-mark" href="/" aria-label="Ology home" prefetch={false}>
           <Wordmark />
-        </Link>
-        <Link className="back" href="/" prefetch={false}>
-          <Icon d={ARROW_LEFT} size={21} /> Back to Ology
         </Link>
         <JoinCta location={location} className="glass small" />
       </div>
