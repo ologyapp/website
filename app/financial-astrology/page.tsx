@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     type: "article",
     publishedTime: GUIDE_PUBLISHED,
     modifiedTime: GUIDE_MODIFIED,
-    images: [{ url: "/v2/share-guide.jpg", width: 1200, height: 630, alt: "Financial astrology for traders, an Ology guide" }],
+    images: [{ url: "/v2/share-guide.jpg", width: 1200, height: 630, alt: "Financial astrology for traders, an Ology guide, beside the northern sky from Cellarius’s 1708 star atlas" }],
   },
   twitter: { card: "summary_large_image", title: GUIDE_TITLE, description: GUIDE_DESCRIPTION, images: ["/v2/share-guide.jpg"] },
 };

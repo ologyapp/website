@@ -51,7 +51,7 @@ export function enhance(doc: Document): () => void {
   // waits and everything is simply there. No word, link or size changes.
   const ARRIVES =
     "#inside .inside-head, #inside .panel, .oi-copy, .oi-card, .library-copy > *, .portraits .profile, .byline, .teaser-copy, .moons, " +
-    "#faq h2, .qs .q, .invite .wrap > *, .reactions li, .context, .dir-head, .directory table, .directory .arrow-link, .chapters > section";
+    "#faq h2, .qs .q, .invite .wrap > *, .lib-head, .cards li, .band .split:not(.start) > *, .studies-lede, .cycle-box, .three > *, .moments li, .data-box, .study-groups .study-group, .dna-panel, .pair > *, .fold";
   if (!win.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in win) {
     const arrive = new IntersectionObserver(
       (entries) => {
@@ -155,21 +155,58 @@ export function enhance(doc: Document): () => void {
   });
   cleanups.push(() => dialogs.forEach((d) => d.open && d.close()));
 
-  // ---------- the directory. Each name opens that archetype's example reading.
+  // ---------- the library. Each card opens that archetype's profile.
   const openers = all("[data-read]");
   if (openers.length) {
-    const read = $<HTMLDialogElement>("#reading")!;
+    const read = $<HTMLDialogElement>("#profile")!;
     const readings = all("[data-reading]");
     openers.forEach((b) =>
       on(b, "click", () => {
         const k = Number(b.dataset.read);
         const now = readings[k];
-        read.style.setProperty("--tone", now.dataset.color ?? "#7fa8d4");
-        read.setAttribute("aria-label", `${now.dataset.name} reading`);
+        read.style.setProperty("--acc", now.dataset.color ?? "#7fa8d4");
+        read.setAttribute("aria-label", `${now.dataset.name} profile`);
         readings.forEach((el, i) => setOff(el, i !== k));
         show(read);
       }),
     );
+  }
+
+  // ---------- the guide. The 2020 chart's three views, and the source numbers.
+  for (const box of all("[data-view].data-box")) {
+    const buttons = Array.from(box.querySelectorAll<HTMLButtonElement>("[data-set-view]"));
+    buttons.forEach((b) =>
+      on(b, "click", () => {
+        box.dataset.view = b.dataset.setView!;
+        buttons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      }),
+    );
+  }
+  // A source number opens the list at the foot and lands on its record.
+  const sourceList = $<HTMLDetailsElement>("#source-list");
+  if (sourceList) {
+    all<HTMLAnchorElement>('a.ref[href^="#src-"]').forEach((a) =>
+      on(a, "click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const to = doc.getElementById(a.getAttribute("href")!.slice(1));
+        if (!to) return;
+        e.preventDefault();
+        sourceList.open = true;
+        win.history.replaceState(null, "", `#${to.id}`);
+        to.scrollIntoView({ block: "center" });
+        to.setAttribute("tabindex", "-1");
+        to.focus({ preventScroll: true });
+        to.classList.remove("lit");
+        void to.offsetWidth;
+        to.classList.add("lit");
+      }),
+    );
+    // An address that names a source opens the list too.
+    const hash = win.location.hash;
+    if (hash.startsWith("#src-")) {
+      sourceList.open = true;
+      doc.getElementById(hash.slice(1))?.scrollIntoView({ block: "center" });
+    }
   }
 
   const home = $("#home");

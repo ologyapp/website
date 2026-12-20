@@ -13,9 +13,8 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { ARCHETYPES } from "../../lib/archetypes";
 import { INVESTORS, INVESTOR_POOL } from "../../lib/investors";
-import { DIRECTORY, REACTIONS } from "../../lib/directory";
-import { DNA_DEMO, GALLERY, GUIDE_QUESTIONS, HISTORY } from "../../lib/guide";
 import { faqsList } from "../../lib/faqs";
+import { SOURCES } from "../../lib/guide";
 import { FEATURED } from "../../lib/featuredInvestors";
 import { PUBLIC_PAGES } from "../../lib/publicPages";
 import { SOCIAL_LINKS } from "../../lib/socialLinks";
@@ -89,7 +88,7 @@ ok("navigation goes where the brief says, with the investor section under its ne
 ok("every section the navigation names is on the page", ["inside", "library", "faq", "intelligence"].every((id) => home.includes(`id="${id}"`)));
 ok("the join door and sign in", JOIN_LABEL === "Find my trader archetype" && JOIN_URL === "https://beta.ologyapp.com/join" && SIGNIN_URL === "https://beta.ologyapp.com/signin" && (home.match(/href=\{SIGNIN_URL\}/g) ?? []).length === 2);
 ok("Contact, Privacy and Terms go to the canonical addresses", /href="mailto:hello@ologyapp\.com"/.test(parts) && /href="\/privacy-policy"/.test(parts) && /href="\/Terms-of-service"/.test(parts));
-ok("Read the guide and How Ology finds your archetype go to the guide", /<Link className="arrow-link" href="\/financial-astrology">\s*Read the guide/.test(home) && /<Link className="arrow-link ink" href="\/financial-astrology">\s*How Ology finds your archetype/.test(dir));
+ok("Read the guide goes to the guide", /<Link className="arrow-link" href="\/financial-astrology">\s*Read the guide/.test(home));
 ok("the phone menu is a named dialog with Sign in, and a link closes it before it scrolls", /<dialog id="menu" className="sheet" aria-label="Menu">/.test(home) && /menu\.close\(\);\s*const to = doc\.getElementById/.test(enhance));
 
 // ---------- Inside Ology
@@ -148,31 +147,11 @@ const HOME_Q: [string, string][] = [
   ["Does Ology tell me what to trade?", "No. Your reading is for reflection and education. You decide what to trade and whether to act."],
   ["How does Ology handle my birth details?", "Ology treats birth details as sensitive personal information. The privacy policy explains what Ology collects and how it’s used."],
 ];
-const GUIDE_Q: [string, string][] = [
-  ["Do traders use financial astrology?", "Some market commentators have used it for decades. Arch Crawford’s newsletter is one example. How common it is among traders today is hard to measure."],
-  ["Does Mercury retrograde move stock prices?", "Researchers haven’t established that Mercury’s motion causes stock prices to change. During retrograde, Mercury appears to move backward against the stars as seen from Earth."],
-  ["Does Ology tell me what to buy or sell?", "No. Ology leaves trading decisions to you."],
-  ["Do I need to know astrology?", "No. Your birth date and birthplace are enough to start. You can add your birth time if you know it."],
-];
 ok("the six home questions are the brief's, word for word", faqsList.length === 6 && faqsList.every((f, i) => f.question === HOME_Q[i][0] && f.answer === HOME_Q[i][1]));
-ok("the four guide questions are the brief's, word for word", GUIDE_QUESTIONS.length === 4 && GUIDE_QUESTIONS.every((q, i) => q.question === GUIDE_Q[i][0] && q.answer === GUIDE_Q[i][1]));
 ok("each question opens on its own, with scripts off too", /<details className="q">/.test(parts) && !/name=/.test(parts.slice(parts.indexOf("<details"), parts.indexOf("</details>"))));
 ok("one primary action in the closing invitation, eligibility in the questions", /<JoinCta location=\{location\} className="glass" \/>/.test(parts) && !/Free beta|18 and older/.test(home + guide + dir + parts));
 
-// ---------- the guide
-ok("the guide keeps its one historical map, with the 1708 Cellarius credit", GALLERY.length === 1 && GALLERY[0].title === "The northern sky" && GALLERY[0].year === "1708 edition" && GALLERY[0].artist === "Andreas Cellarius" && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:Cellarius-map-zodiac\.jpg$/.test(GALLERY[0].source) && has("public/v2/gallery/zodiac.jpg") && fs.readdirSync(path.join(root, "public/v2/gallery")).length === 1);
-ok("all five linked references are kept", HISTORY.flatMap((h) => h.sources).length === 5 && HISTORY.every((h) => h.sources.every((s) => /^https:\/\//.test(s.href))));
-ok("the page still says what the research measured", /The researchers grouped dates by lunar phase and compared historical stock returns\. The studies leave open what caused the\s+differences\. Neither tested whether a birth chart describes an individual trader\./.test(guide));
-ok("Trade DNA runs Risk, Pressure, Conviction, Discipline, Horizon, Pressure open", DNA_DEMO.readings.map((r) => r.dimension).join() === "Risk,Pressure,Conviction,Discipline,Horizon" && DNA_DEMO.open === 1);
-ok("the five readings carry no quotation marks", /<p className="reading-line">\{r\.line\}<\/p>/.test(guide) && !/“\{r\.line\}”|blockquote/.test(guide) && DNA_DEMO.readings.every((r) => !/[“”"]/.test(r.line)));
-ok("the guide defines financial astrology in its opening and leads back into Ology", /Financial astrology is the practice of comparing planetary cycles with events in financial markets\./.test(guide) && /href="\/#journal"/.test(guide) && /Back to Ology/.test(parts + guide));
-ok("the guide is an article by the company, with its four questions marked up", /"@type": "Article"/.test(guidePage) && /"@type": "FAQPage"/.test(guidePage) && /GUIDE_QUESTIONS\.map/.test(guidePage));
-
-// ---------- the directory
-ok("the directory lists all fifteen in alphabetical order, each with a prompt that is a question", DIRECTORY.length === 15 && DIRECTORY.map((a) => a.name).join() === [...ARCHETYPES].map((a) => a.name).sort().join() && DIRECTORY.every((a) => /\?$/.test(a.prompt) && a.tagline === LOCKED[a.name][0]));
-ok("three reactions open the page, each one of the fifteen, with its picture", REACTIONS.map((r) => r.name).join() === "Volatility Warden,Momentum Navigator,Pattern Sentinel" && REACTIONS.every((r) => ARCHETYPES.some((a) => a.slug === r.slug) && has(`public/v2/reactions/${r.photo.file}.jpg`)));
-ok("a row opens that archetype's reading in a named dialog", /data-read=\{i\}/.test(dir) && /<dialog id="reading"/.test(dir) && /openers\.forEach/.test(enhance));
-ok("archetype, never type, in the directory's own words", !/\b(your|each|every|a|which|what) type\b/i.test(dir) && /Each archetype comes with a question/.test(dir));
+// The guide and the archetype library are checked by olg-565-guide-and-library.ts (Dec 19).
 
 // ---------- the legal pages. Layout only
 const before = (f: string) => execSync(`git show b653a1d:${f}`, { cwd: root, encoding: "utf8", maxBuffer: 1 << 24 });
@@ -209,14 +188,14 @@ ok("no rating, review or award is claimed anywhere", !/aggregateRating|reviewCou
 
 // ---------- accessibility, as written
 ok("six named dialogs on the home page, the browser's own, so Escape closes and focus returns", (home.match(/<dialog /g) ?? []).length === 6 && /showModal\(\)/.test(enhance) && [...home.matchAll(/<dialog id="(\w+)"[^>]*>/g)].every((m) => /aria-label|aria-labelledby/.test(m[0])));
-ok("tabs are real tabs and move with the arrow keys", /role="tablist" aria-label="Explore the product"/.test(home) && /role="tablist" aria-label="Trade DNA dimensions"/.test(guide) && /ArrowLeft: \(i \+ items\.length - 1\) % items\.length/.test(enhance));
+ok("tabs are real tabs and move with the arrow keys", /role="tablist" aria-label="Explore the product"/.test(home) && /ArrowLeft: \(i \+ items\.length - 1\) % items\.length/.test(enhance));
 ok("navigation is links, controls are buttons", !/<a [^>]*role="button"|<div [^>]*onClick|<span [^>]*onClick/.test(pages) && /<button className="menu-button" type="button" aria-haspopup="dialog"/.test(home));
 // Christina, Dec 18. Gentle motion of the graphics and transitions. Opacity and transforms only, drawn by the stylesheet.
 ok("blocks ease in as they arrive, and only blocks that start below the screen ever wait", /const ARRIVES =/.test(enhance) && /if \(el\.getBoundingClientRect\(\)\.top < win\.innerHeight\) continue;/.test(enhance) && /el\.classList\.add\("reveal", "wait"\)/.test(enhance) && css.includes(".reveal.wait{opacity:0;transform:translateY(18px)}"));
 ok("reduced motion and scripts off leave everything in place", /if \(!win\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches && "IntersectionObserver" in win\)/.test(enhance) && /\.ambient,\.travel image,\.pins,\.moons span:nth-child\(4\)\{animation:none!important\}/.test(css) && !/className="[^"]*\b(wait|reveal)\b/.test(home + guide + dir + legal));
 ok("the planets float, the glow breathes, and both rest off screen", ["@keyframes o2-float{to{translate:0 -5px}}", ".travel image{animation:o2-float 7s ease-in-out 1.8s infinite alternate}", ".ambient{animation:o2-breathe 9s ease-in-out infinite alternate}", ".hero.resting .ambient,.hero.resting .travel image,.hero.resting .pins{animation-play-state:paused}"].every((r) => css.includes(r)) && /hero\.classList\.toggle\("resting", !e\.isIntersecting\)/.test(enhance));
 ok("the moon phases arrive in sequence and the conversation arrives in order", css.includes(".moons.wait span{opacity:0;transform:scale(.84)}") && css.includes(".oi-card.wait>*{opacity:0;transform:translateY(10px)}") && css.includes(".oi-card>:nth-child(3){transition-delay:.8s}"));
-ok("views cross-fade and each page's opening rises into place", css.includes(".panel .explain>*,.panel .product-view,.reading-panel{animation:o2-tab .5s ease-out backwards}") && css.includes(".intro>*,.cover-copy>*,.plate,.dir-intro .wrap>*,.doc-head .wrap>*{animation:o2-rise 1s cubic-bezier(.2,.6,.2,1) backwards}"));
+ok("views cross-fade and each page's opening rises into place", css.includes(".panel .explain>*,.panel .product-view{animation:o2-tab .5s ease-out backwards}") && css.includes(".intro>*,.cover-copy>*,.sky-plate,.lib-intro .wrap>*,.doc-head .wrap>*{animation:o2-rise 1s cubic-bezier(.2,.6,.2,1) backwards}"));
 const motionCss = css.slice(css.indexOf("/* ---------- gentle motion"), css.indexOf("/* ============ below 1240"));
 ok("motion never moves the layout: opacity, transform, translate and a glow only", !/(margin|padding|width|height|top|left|inset|font-size|gap)\s*:/.test(motionCss.replace(/\/\*[\s\S]*?\*\//g, "")) && ["o2-rise", "o2-tab", "o2-float", "o2-breathe", "o2-twinkle", "o2-glow"].every((k) => new RegExp(`@keyframes ${k}\\{(from|to)\\{(opacity|transform|translate|box-shadow)[^}]*\\}\\}`).test(css)));
 ok("legal text never waits", !/\.doc(-body|-contents)?\b[^"]*"/.test(enhance.slice(enhance.indexOf("const ARRIVES"), enhance.indexOf("if (!win.matchMedia"))));
@@ -239,7 +218,11 @@ const copy = [
   ...quoted(home + dir).filter((s) => / /.test(s) && !/^[a-z0-9-]+( [a-z0-9-]+)*$/.test(s) && !/[=<>()]|^\(|^M\d|^m\d|max-width|min-width/.test(s)),
   ...quoted(homePage + guidePage + dirPage).filter((s) => / /.test(s) && !/^@|^font\//.test(s)),
 ];
-const hits = (re: RegExp) => copy.filter((s) => re.test(s));
+// The titles of published works are quoted as published, colons and all (OLG-565). Bradley's 1948 book is called
+// Stock Market Prediction, and the guide's first question is the one readers ask, answered with what the studies show.
+const TITLES = [/Stock Market Prediction/, /^Can financial astrology predict stock prices\?$/];
+const CITES = new Set(SOURCES.map((s) => s.cite));
+const hits = (re: RegExp) => copy.filter((s) => !CITES.has(s) && re.test(TITLES.reduce((x, t) => x.replace(t, ""), s)));
 ok(`the words were read (${copy.length} lines)`, copy.length > 200);
 ok("no em or en dash", hits(/[\u2014\u2013]/).length === 0, hits(/[\u2014\u2013]/));
 ok("no exclamation mark", hits(/!/).length === 0, hits(/!/));
@@ -258,21 +241,21 @@ ok("one container, its margins 10 percent of the screen from 1440 up and 24 px o
 // Christina, Dec 19. "Each page on mobile and desktop needs to fill screen height." Every section is at least one
 // screen tall with its content centred. The opening of an inner page fills the screen below its bar, and the closing
 // invitation shares the last screen with the foot, whose real height the page measures.
-ok("every section is at least one screen tall, its content centred", css.includes(" --screen:min(100vh,1440px);--screen:min(100svh,1440px);--bar:94px;--foot-h:211px;") && css.includes(".hero,#inside,#intelligence,#library,.teaser,#faq,.cover{min-height:var(--screen);display:grid;align-content:center}") && css.includes(".dir-screen{min-height:calc(var(--screen) - var(--bar));display:grid;align-content:center}") && /<div className="dir-screen">\s*<section className="dir-intro"/.test(dir));
+ok("every section is at least one screen tall, its content centred", css.includes(" --screen:min(100vh,1440px);--screen:min(100svh,1440px);--bar:94px;--foot-h:211px;") && css.includes(".hero,#inside,#intelligence,#library,.teaser,#faq,.cover{min-height:var(--screen);display:grid;align-content:center}") && css.includes(".dir-screen{min-height:calc(var(--screen) - var(--bar));display:grid;align-content:center}") && /<section className="lib-intro dir-screen"/.test(dir));
 ok("the invitation and the foot share the last screen", css.includes(".invite{min-height:calc(var(--screen) - var(--foot-h));display:grid;align-content:center}") && /root\.style\.setProperty\("--foot-h", `\$\{foot\.offsetHeight\}px`\)/.test(enhance) && /&\{--bar:72px;--foot-h:245px\}/.test(css));
 // OLG-564. Below 1100 the glass bar floats over the page, so each screen's content starts below it, where an anchor link lands.
 ok("no screen starts under the floating bar", /@media\(max-width:1099px\)\{[^@]*#inside,#intelligence,#library,\.teaser,#faq,\.invite\{padding-top:max\(var\(--sec\),84px\)\}/.test(css) && /scroll-padding-top:84px/.test(css));
 ok("two column templates only, 352 | 752 and half | half", /\.cols\{display:grid;grid-template-columns:minmax\(min\(324px,100%\),352fr\) minmax\(0,752fr\);column-gap:48px\}/.test(css) && /\.halves\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);column-gap:48px/.test(css) && (css.match(/grid-template-columns:minmax\(0,\d+px\) minmax\(0,\d+px\)/g) ?? []).length === 0);
-ok("the sections that list things share the 352 | 752 template", ["inside-head cols", "panel cols", "library-grid cols", "faq-grid cols"].every((c) => home.includes(c)) && /guide-frame cols/.test(guide) && /wrap cols/.test(legal));
-ok("the feature sections share the half | half template", (home.match(/wrap halves/g) ?? []).length === 2 && /wrap halves/.test(guide) && /\.opening\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);gap:48px/.test(css));
+ok("the sections that list things share the 352 | 752 template", ["inside-head cols", "panel cols", "library-grid cols", "faq-grid cols"].every((c) => home.includes(c)) && /wrap cols/.test(legal));
+ok("the feature sections share the half | half template", (home.match(/wrap halves/g) ?? []).length === 2 && /\.opening\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);gap:48px/.test(css));
 const sizes = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/font(?:-size)?:([^;}]+)/g)].map((m) => m[1]).filter((v) => /\d(\.\d+)?px/.test(v.split("/")[0]) && !/var\(--fs-/.test(v));
 ok("every text size comes from the scale. The only sizes written out are the base, the wheel and two small phone buttons", sizes.length === 6 && sizes.filter((v) => /cqw/.test(v)).length === 3, sizes);
 ok("the scale is 64, 56, 48, 40, 32, 26 for Recoleta and 20, 18, 16, 14, 12 for Satoshi", /--fs-display:calc\(33\.5px \+ 22\.5 \* var\(--t\)\);--fs-page:calc\(36px \+ 28 \* var\(--t\)\);--fs-h2:calc\(34px \+ 14 \* var\(--t\)\);--fs-h3:calc\(28px \+ 12 \* var\(--t\)\);--fs-h4:calc\(24px \+ 8 \* var\(--t\)\);--fs-h5:calc\(22px \+ 4 \* var\(--t\)\)/.test(css) && /--fs-xl:calc\(17px \+ 3 \* var\(--t\)\);--fs-lg:calc\(16px \+ 2 \* var\(--t\)\);--fs-md:16px;--fs-sm:14px;--fs-xs:calc\(11px \+ 1 \* var\(--t\)\)/.test(css));
-ok("every section keeps one rhythm, --sec at top and bottom", /--sec:calc\(56px \+ 40 \* var\(--t\)\)/.test(css) && ["#inside{padding:var(--sec) 0", "#intelligence{padding:var(--sec) 0", "#library{padding:var(--sec) 0", ".teaser{padding:var(--sec) 0", "#faq{padding:var(--sec) 0", ".invite{padding:var(--sec) 0", ".reading-room{padding:var(--sec) 0", ".directory{padding:var(--sec) 0", ".doc{padding:var(--sec) 0"].every((r) => css.includes(r)));
+ok("every section keeps one rhythm, --sec at top and bottom", /--sec:calc\(56px \+ 40 \* var\(--t\)\)/.test(css) && ["#inside{padding:var(--sec) 0", "#intelligence{padding:var(--sec) 0", "#library{padding:var(--sec) 0", ".teaser{padding:var(--sec) 0", "#faq{padding:var(--sec) 0", ".invite{padding:var(--sec) 0", ".band{min-height:var(--screen);display:grid;align-content:center;padding:var(--sec) 0", ".library-cards{padding:var(--sec) 0", ".doc{padding:var(--sec) 0"].every((r) => css.includes(r)));
 // Christina, Dec 18. Section fills alternate, so no line is drawn between two sections, and the phone has one alignment standard.
-ok("section fills alternate down the home page and the guide", /--band-a:#0d1220;--band-b:#131a2c/.test(css) && ["#inside{padding:var(--sec) 0;background:var(--band-b)}", "#intelligence{padding:var(--sec) 0;background:var(--band-a)}", "#library{padding:var(--sec) 0;background:var(--band-b)}", ".teaser{padding:var(--sec) 0;background:var(--band-a)}", "#faq{padding:var(--sec) 0;background:var(--band-b)}", ".foot{padding:calc(44px + 12 * var(--t)) 0;background:var(--band-a)}", ".reading-room{padding:var(--sec) 0;background:var(--band-b)}"].every((r) => css.includes(r)));
-ok("no rule is drawn between two sections", !/#library>\.wrap\{[^}]*border/.test(css) && css.includes(".chapters>section+section{margin-top:var(--sec)}") && !/\.contents nav\{[^}]*border-bottom/.test(css) && !/#(inside|intelligence|library|faq)\{[^}]*border/.test(css) && !/\.(teaser|invite|foot|reading-room|cover|directory|doc)\{[^}]*border-(top|bottom)/.test(css));
-ok("stacked screens centre every heading block and the foot", [" .intro{justify-items:center;text-align:center", " .library-copy{justify-items:center;text-align:center}", " .oi-copy{justify-items:center;text-align:center", " .teaser-copy{justify-items:center;text-align:center", " .cover-copy{justify-items:center;text-align:center", " .dir-head{justify-items:center;text-align:center}", " .doc-head{text-align:center}", " .foot{text-align:center}", " .foot-row{flex-direction:column;align-items:center", " .foot.slim small{text-align:center}"].every((r) => css.includes(r)) && !/\.dir-intro\{text-align:left\}|\.foot[^{}]*\{[^}]*flex-start|\.context\{[^}]*flex-start/.test(css));
+ok("section fills alternate down the home page and the guide", /--band-a:#0d1220;--band-b:#131a2c/.test(css) && ["#inside{padding:var(--sec) 0;background:var(--band-b)}", "#intelligence{padding:var(--sec) 0;background:var(--band-a)}", "#library{padding:var(--sec) 0;background:var(--band-b)}", ".teaser{padding:var(--sec) 0;background:var(--band-a)}", "#faq{padding:var(--sec) 0;background:var(--band-b)}", ".foot{padding:calc(44px + 12 * var(--t)) 0;background:var(--band-a)}"].every((r) => css.includes(r)));
+ok("no rule is drawn between two sections", !/#library>\.wrap\{[^}]*border/.test(css) && !/#(inside|intelligence|library|faq)\{[^}]*border/.test(css) && !/\.(teaser|invite|foot|reading-room|cover|directory|doc)\{[^}]*border-(top|bottom)/.test(css));
+ok("stacked screens centre every heading block and the foot", [" .intro{justify-items:center;text-align:center", " .library-copy{justify-items:center;text-align:center}", " .oi-copy{justify-items:center;text-align:center", " .teaser-copy{justify-items:center;text-align:center", " .cover-copy{justify-items:center;text-align:center", " .doc-head{text-align:center}", " .foot{text-align:center}", " .foot-row{flex-direction:column;align-items:center", " .foot.slim small{text-align:center}"].every((r) => css.includes(r)) && !/\.lib-intro\{text-align:left\}|\.foot[^{}]*\{[^}]*flex-start|\.context\{[^}]*flex-start/.test(css));
 ok("no title is broken by hand. The only two-part heading is the h1 the brief asks for", !/<h[123][^>]*>(?:(?!<\/h[123]>)[\s\S])*<br/.test(home + guide + dir + legal + parts));
 
 // ---------- brand, as written in the stylesheet (the rendered values are measured in a browser)
@@ -296,7 +279,6 @@ const art = read("components/v2/art.ts");
 ok("the wheel drawing carries no fixed colour: its metal and marks are the archetype's", hexes(art).every((c) => c === "#f8f7fc") && /style=\\"stop-color:var\(--w-hi\)\\"/.test(art) && /style=\\"color:var\(--label\)\\"/.test(art) && css.includes(".wheel{width:100%;height:auto;overflow:visible;--w-hi:color-mix(in srgb,var(--tone-line) 14%,#f8f7fc);--w-mid:color-mix(in srgb,var(--tone-line) 24%,#f8f7fc);--w-lo:color-mix(in srgb,var(--tone-line) 36%,#f8f7fc)}"));
 ok("the glow behind the wheel and across the opening is the archetype's, and eases between archetypes", /\.ambient\{inset:0;background:radial-gradient\(closest-side,color-mix\(in srgb,var\(--tone-line\)/.test(css) && /\.atmosphere:after\{content:"";inset:0;background:radial-gradient\(closest-side,color-mix\(in srgb,var\(--tone-line\)/.test(css) && /\.hero\{position:relative;[^}]*color-mix\(in srgb,var\(--tone-line\) 24%,transparent\)[^}]*transition:--tone 1\.1s ease-out,--tone-line 1\.1s ease-out\}/.test(css) && /@property --tone-line\{syntax:"<color>";inherits:true/.test(css) && /className="hero"[\s\S]{0,120}"--tone": first\.color, "--tone-line": first\.line \?\? first\.color/.test(home) && /const toned = spec\.closest<HTMLElement>\("\.hero"\) \?\? spec;\s*toned\.style\.setProperty\("--tone", a\.color\);\s*toned\.style\.setProperty\("--tone-line", a\.line\);/.test(enhance));
 ok("the wheel's tagline and link are the app reveal's tints of the accent", css.includes("color:color-mix(in srgb,var(--tone-line) 18%,#f8f7fc);") && css.includes(".read{margin-top:clamp(11px,calc(8.4cqw - 15px),32px);color:color-mix(in srgb,var(--tone-line) 44%,#f8f7fc);"));
-ok("the guide's Volatility Warden example glows in its own accent", /className="dna-box" style=\{\{ "--tone-line": dnaTone \}/.test(guide) && /dnaArchetype = ARCHETYPES\.find\(\(a\) => a\.name === DNA_DEMO\.archetype\)/.test(guide) && css.includes("radial-gradient(58% 80% at 0 0,color-mix(in srgb,var(--tone-line) 30%,transparent) 0,transparent 100%),var(--inset)}"));
 ok("the archetype accents are the locked table, the same as the app's", ARCHETYPES.every((a) => { const app = fs.existsSync(path.join(root, "../beta-web/features/Investors/archetypeColors.ts")) ? fs.readFileSync(path.join(root, "../beta-web/features/Investors/archetypeColors.ts"), "utf8") : null; return app === null || app.includes(`"${a.name}": "${(a.line ?? a.color).toUpperCase()}"`); }));
 ok("the glass button is the brief's, 222 by 48 and 181 by 44, with its gradient and inner edge", /\.glass\{[^}]*height:48px;min-width:222px[^}]*border:1px solid #ededf266[^}]*linear-gradient\(178deg,#f8f7fc29 4\.8%,#ededf20d 63\.6%,#9ba3b816 95\.2%\)[^}]*inset 0 1px 2px #f8f7fc33[^}]*color:var\(--title\)/.test(rules) && /\.backbar \.glass\{margin-left:auto;min-width:181px\}/.test(rules) && /\.glass\.small\{height:44px/.test(rules) && /className="glass small"/.test(parts));
 ok("the phone header is the brief's glass bar, 49 tall, 19 px insets, 14 px from the top, a 75 px wordmark", /\.top \.bar\{position:relative;top:14px;[^}]*height:49px/.test(rules) && /\.top \.bar\{width:calc\(100% - 38px\)\}/.test(rules) && /\.top \.wordmark\{width:75px\}/.test(rules) && /backdrop-filter:blur\(20px\)/.test(rules));
