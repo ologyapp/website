@@ -33,11 +33,12 @@ export function Icon({
 }
 
 export const ARROW_RIGHT = "M3.75 12h16m-6-6 6 6-6 6";
-export const ARROW_LEFT = "M20 12H4m6-6-6 6 6 6";
 export const ARROW_DOWN = "M12 4v16m-6-6 6 6 6-6";
 export const ARROW_UP = "M12 20V4m-6 6 6-6 6 6";
 export const CHEVRON_RIGHT = "m9 5 7 7-7 7";
 export const CHEVRON_LEFT = "M15 5 8 12l7 7";
+export const PAUSE = "M9 6.5v11m6-11v11";
+export const PLAY = "M8.5 6.2v11.6l9.2-5.8z";
 export const ENLARGE = "M4 9V4h5m6 0h5v5M9 20H4v-5m16 0v5h-5";
 export const OPEN = "M6 18 18 6M6 6h12v12";
 

@@ -182,6 +182,12 @@ i{font-style:normal}
 .controls button{display:grid;place-items:center;min-width:44px;height:44px;border-radius:24px}
 .controls button:hover{color:var(--title);background:#ededf212}
 .controls .browse{display:flex;align-items:center;gap:6px;padding:0 10px;font:500 var(--fs-sm)/1.4 Satoshi,sans-serif;white-space:nowrap}
+.car-pause{position:absolute;right:-8px;bottom:0;z-index:3;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ededf21f;border-radius:50%;background:#0d122099;color:var(--muted);transition:color .2s,border-color .2s}
+.car-pause:hover{color:var(--title);border-color:#ededf240}
+.car-pause[hidden]{display:none}
+.car-pause[data-state=playing] .i-play,.car-pause[data-state=paused] .i-pause{display:none}
+.drift .example{transition:opacity .9s ease-in-out,transform 1s ease-in-out}
+.drift .example.visible{transition:opacity 1.2s ease-in-out .45s,transform 1.3s ease-out .4s}
 
 /* ---------- 02 Inside Ology. The row of tabs and the picture under it are one column, so they share one width.
    Every picture is the full width of that column and sits in the middle of one stage, 752 by 438 at 1440, so the section
@@ -326,6 +332,7 @@ i{font-style:normal}
 
 /* ---------- the bar of the guide, the directory and the legal pages */
 .backbar .wrap{display:flex;align-items:center;gap:48px;height:94px}
+.backbar .home-mark{display:flex;align-items:center;min-height:44px}
 .backbar .wordmark{width:120px;height:auto}
 .backbar .glass{margin-left:auto;min-width:181px}
 
@@ -879,9 +886,8 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .foot.slim .wrap{flex-direction:column;align-items:center}
  .foot.slim small{text-align:center}
  .backbar .wrap{height:72px;gap:12px}
- .backbar .home-mark{display:none}
- .backbar .back,.foot.slim .back{gap:6px;font-size:var(--fs-sm)}
- .backbar .back svg{width:18px;height:18px}
+ .backbar .wordmark{width:clamp(80px,28vw,117px)}
+ .foot.slim .back{gap:6px;font-size:var(--fs-sm)}
  .backbar .glass{padding:0 13px;font-size:var(--fs-sm)}
  .doc-head{text-align:center}
  .doc-head .wrap{justify-items:center}
@@ -918,7 +924,6 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .controls .browse{padding:0 6px}
  #inside [role=tab]{font-size:var(--fs-sm)}
  .backbar .glass{min-width:0;padding:0 12px;font-size:13px}
- .backbar .back{font-size:13px}
  .glass{min-width:0}
 }
 

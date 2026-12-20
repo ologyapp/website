@@ -46,7 +46,8 @@ ok("every grid-template-areas row has the same number of cells", areas.length > 
 // the page. A class the guide or library uses on its own must not already be styled by the site-wide rules above them.
 const shared = new Set(["components/v2/HomePage.tsx", "components/v2/parts.tsx", "components/v2/LegalPage.tsx", "components/v2/JoinCta.tsx"].flatMap((f) => [...read(f).matchAll(/className=(?:"([^"]+)"|\{`([^`]+)`\})/g)].flatMap((m) => (m[1] ?? m[2]).split(/\s+/))));
 // The fill-screen rules of OLG-564 name the guide's cover, the library's opening and the slim foot on purpose.
-const MEANT = new Set(["cover", "dir-screen", "slim"]);
+// Since OLG-566 took Back to Ology out of the bar, .back is the guide foot's Back to top alone.
+const MEANT = new Set(["cover", "dir-screen", "slim", "back"]);
 const own = [...new Set([...(guide + dir).matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)))].filter((c) => c && !shared.has(c) && !MEANT.has(c));
 const siteWide = bare(raw.slice(0, raw.indexOf("/* ---------- the guide (OLG-565")));
 const collide = own.filter((c) => new RegExp(`\\.${c.replace(/-/g, "\\-")}(?![\\w-])`).test(siteWide));

@@ -9,8 +9,9 @@
 // first touch tags (lib/joinHref.ts). The reference page rewrote them with
 // a shortcut that marked every untagged visitor "website".
 
-// The wheel advances only when the visitor turns it (OLG-555). No script
-// here runs on a timer. The gentle motion of the pages (Christina, Dec 18) is
+// The wheel moves on by itself every few seconds (Christina, Dec 20, OLG-566),
+// replacing the OLG-555 rule that it moved only when turned. That one timer is
+// the only one. The rest of the pages' gentle motion (Christina, Dec 18) is
 // drawn by the stylesheet. This file only tells it when a block has arrived.
 
 export function enhance(doc: Document): () => void {
@@ -236,8 +237,8 @@ export function enhance(doc: Document): () => void {
   const wide = win.matchMedia("(min-width: 1100px)");
   on(wide, "change", () => wide.matches && menu.open && menu.close());
 
-  // ---------- the wheel. It starts on the first archetype and moves only
-  // when the visitor moves it. Previous and next wrap through all fifteen.
+  // ---------- the wheel. It starts on the first archetype and moves on by
+  // itself, and the visitor can turn it. Previous and next wrap through all fifteen.
   const spec = $(".specimen")!;
   const center = $(".centerpiece")!;
   const examples = all(".example");
@@ -257,10 +258,13 @@ export function enhance(doc: Document): () => void {
     const el = auras[i];
     if (el && !el.style.backgroundImage && el.dataset.bg) el.style.backgroundImage = `url(${el.dataset.bg})`;
   }
-  function setHero(n: number, dir = 0) {
+  function setHero(n: number, dir = 0, auto = false) {
     const next = (n + count) % count;
     const a = entries[next];
-    status.textContent = `${a.name}. ${a.tagline}`;
+    // A step of its own is not announced, so a screen reader is not interrupted every few seconds.
+    if (!auto) status.textContent = `${a.name}. ${a.tagline}`;
+    spec.classList.toggle("drift", auto);
+    if (!auto) later();
     if (next === index) return;
     const step = dir || (((next - index + 22) % 15) - 7);
     angle += step * 11;
@@ -356,6 +360,71 @@ export function enhance(doc: Document): () => void {
     },
     { capture: true },
   );
+  // ---------- the wheel moves on by itself. One archetype every 5.5 seconds, with a slower crossfade than a turn by
+  // hand. It holds while the pointer rests on it or the keyboard is in it, while a dialog is open, while the opening is
+  // off screen and while the tab is hidden. A turn by hand starts the count again. The pause button stops it until it is
+  // pressed again, and a visitor who asks for reduced motion finds it paused. WCAG 2.2.2.
+  const DRIFT = 5500;
+  const toggle = $<HTMLButtonElement>(".car-pause");
+  const reduce = win.matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !reduce.matches;
+  let hovered = false;
+  let onScreen = true;
+  let tick = 0;
+  const held = () =>
+    !playing || hovered || !onScreen || doc.hidden || !!spec.querySelector(":focus-visible:not(.car-pause)") || chooser.open || read.open || menu.open;
+  function drift() {
+    if (!held()) setHero(index + 1, 1, true);
+    later();
+  }
+  function later() {
+    win.clearTimeout(tick);
+    if (!held()) tick = win.setTimeout(drift, DRIFT);
+  }
+  function label() {
+    if (!toggle) return;
+    toggle.setAttribute("aria-label", playing ? "Pause the archetypes" : "Play the archetypes");
+    toggle.dataset.state = playing ? "playing" : "paused";
+  }
+  if (toggle) {
+    toggle.hidden = false;
+    label();
+    on(toggle, "click", () => {
+      playing = !playing;
+      label();
+      if (playing) setHero(index + 1, 1, true);
+      later();
+    });
+  }
+  on(reduce, "change", () => {
+    playing = !reduce.matches;
+    label();
+    later();
+  });
+  on(spec, "pointerenter", (e) => {
+    if ((e as PointerEvent).pointerType !== "mouse") return;
+    hovered = true;
+    win.clearTimeout(tick);
+  });
+  on(spec, "pointerleave", () => {
+    hovered = false;
+    later();
+  });
+  on(spec, "focusin", () => win.setTimeout(later, 0));
+  on(spec, "focusout", () => win.setTimeout(later, 0));
+  on(doc, "visibilitychange", later);
+  [chooser, read, menu].forEach((d) => on(d, "close", later));
+  if ("IntersectionObserver" in win) {
+    const seen = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      later();
+    });
+    seen.observe(spec);
+    cleanups.push(() => seen.disconnect());
+  }
+  cleanups.push(() => win.clearTimeout(tick));
+  later();
+
   // The other fourteen textures wait until the page is idle.
   const idle = win.requestIdleCallback ?? ((f: () => void) => win.setTimeout(f, 1200));
   idle(() => !signal.aborted && auras.forEach((_, i) => loadAura(i)));
