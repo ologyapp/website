@@ -3,8 +3,13 @@
 // all fifteen archetypes as cards, and a closing invitation. A card opens that
 // archetype's profile in a dialog. Every colour on a card is mixed from its
 // locked accent the way the app mixes its reveal.
+//
+// OLG-572 (Dec 22). Each card and each profile carries its archetype's animal, Christina's illustrations, in place of the
+// short accent line, and the opening sits on the app's field of stars.
 
+import { animalArt } from "@/lib/animals";
 import { DIRECTORY } from "@/lib/directory";
+import { STARS_SVG } from "./art";
 import { BackBar, Invite, SiteFooter } from "./parts";
 import { Icon, PLUS } from "./icons";
 
@@ -21,6 +26,7 @@ export default function ArchetypesPage() {
 
       <main id="main">
         <section className="lib-intro dir-screen" aria-labelledby="dirTitle">
+          <div className="starfield" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STARS_SVG }} />
           <div className="wrap">
             <p className="eyebrow">The archetype library</p>
             <h1 id="dirTitle">Meet the 15 trader archetypes</h1>
@@ -50,7 +56,7 @@ export default function ArchetypesPage() {
                       {a.number}
                       <span className="c-of"> / 15</span>
                     </span>
-                    <i className="c-dash" aria-hidden="true"></i>
+                    <i className="c-beast" aria-hidden="true" style={animalArt(a.slug)}></i>
                     <span className="c-name">{a.name}</span>
                     <span className="c-tag">{a.tagline}</span>
                     <span className="c-foot">
@@ -78,7 +84,7 @@ export default function ArchetypesPage() {
         </div>
         {DIRECTORY.map((a, i) => (
           <article key={a.slug} data-reading={i} data-name={a.name} data-color={a.line ?? a.color} data-off={i !== 0 ? "" : undefined}>
-            <i className="c-dash" aria-hidden="true"></i>
+            <i className="c-beast" aria-hidden="true" style={animalArt(a.slug)}></i>
             <h2>{a.name}</h2>
             <p className="tagline">{a.tagline}</p>
             <hr />

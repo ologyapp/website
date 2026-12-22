@@ -13,10 +13,11 @@ import { ARCHETYPES } from "@/lib/archetypes";
 import { INVESTORS, type Investor } from "@/lib/investors";
 import { faqsList } from "@/lib/faqs";
 import { SIGNIN_URL } from "@/lib/site";
-import { WHEEL_SVG } from "./art";
+import { BODIES, WHEEL_BODIES } from "@/lib/wheelBodies";
+import { STARS_SVG, WHEEL_SVG } from "./art";
 import JoinCta from "./JoinCta";
 import { Invite, Question, SiteFooter, Wordmark } from "./parts";
-import { ARROW_RIGHT, BrowseIcon, CHEVRON_LEFT, CHEVRON_RIGHT, CLOSE, DailyIcon, EXPAND, Icon, JournalIcon, OPEN, ObservatoryIcon, OiMark, TradeDnaIcon, WeekIcon, PAUSE, PLAY } from "./icons";
+import { ARROW_RIGHT, CHEVRON_LEFT, CHEVRON_RIGHT, CLOSE, DailyIcon, EXPAND, Icon, JournalIcon, OPEN, ObservatoryIcon, OiMark, TradeDnaIcon, WeekIcon } from "./icons";
 
 const PRODUCT = "/v2/product";
 
@@ -232,6 +233,8 @@ export default function HomePage() {
             aria-label="Your trader archetype"
             style={{ "--tone": first.color, "--tone-line": first.line ?? first.color } as React.CSSProperties}
           >
+            {/* The app's own field of stars, behind the whole opening. Christina's Figma, Dec 22. */}
+            <div className="starfield" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STARS_SVG }} />
             <div className="wrap opening">
               <div className="intro">
                 <p className="eyebrow">Financial astrology for traders</p>
@@ -272,10 +275,35 @@ export default function HomePage() {
                     ))}
                   </div>
                   <div className="instrument" aria-hidden="true" dangerouslySetInnerHTML={{ __html: WHEEL_SVG }} />
+                  {/* OLG-572. The bodies circle the wheel slowly, and the ones in view are those the archetype's own
+                      chapter names (lib/wheelBodies.ts). Each keeps its place on the ring and stays upright as it goes. */}
+                  <svg className="orbit" viewBox="-316 -316 632 632" aria-hidden="true">
+                    <g className="lap">
+                      {BODIES.map((b) => (
+                        <g key={b.name} className={WHEEL_BODIES[first.slug].includes(b.name) ? "body on" : "body"} data-body={b.name} transform={`rotate(${b.at})`}>
+                          <g transform="translate(0 -287)">
+                            <g className="unspin">
+                              <image
+                                className={`body-${b.name}`}
+                                href={`/v2/sky/${b.name}.webp`}
+                                x={-b.w / 2}
+                                y={-b.h / 2}
+                                width={b.w}
+                                height={b.h}
+                                style={{ "--at": `${b.at}deg` } as React.CSSProperties}
+                              />
+                            </g>
+                          </g>
+                        </g>
+                      ))}
+                    </g>
+                  </svg>
+                  {/* The centre opens the list of all fifteen. Christina's Figma, Dec 22: the link reads Browse archetypes. */}
                   <button
                     className="centerpiece"
                     type="button"
-                    aria-label={`View the ${first.name} reading. ${first.tagline}`}
+                    data-browse
+                    aria-label={`Browse archetypes. Showing ${first.name}. ${first.tagline}`}
                     aria-haspopup="dialog"
                   >
                     <span className="examples">
@@ -288,31 +316,20 @@ export default function HomePage() {
                           data-tagline={a.tagline}
                           data-color={a.color}
                           data-line={a.line ?? a.color}
+                          data-bodies={WHEEL_BODIES[a.slug].join(" ")}
                         >
                           <b>{br(a.name)}</b>
                           <em>{a.tagline}</em>
                         </span>
                       ))}
                     </span>
-                    <span className="read">View reading</span>
+                    <span className="read">Browse archetypes</span>
                   </button>
-                  {/* OLG-566. The wheel moves on by itself, so it has a pause, in the free corner of its square. Hidden until
-                      the script that moves it runs. */}
-                  <button className="car-pause" type="button" aria-label="Pause the archetypes" data-state="playing" hidden>
-                    <Icon className="i-pause" d={PAUSE} size={16} sw={1.6} />
-                    <Icon className="i-play" d={PLAY} size={16} sw={1.4} />
-                  </button>
-                </div>
-                <div className="controls">
-                  <button className="car-prev" type="button" aria-label="Previous archetype">
-                    <Icon d={CHEVRON_LEFT} size={19} sw={1.5} />
-                  </button>
-                  <button className="browse" type="button" data-browse aria-haspopup="dialog">
-                    <BrowseIcon />
-                    Browse archetypes
-                  </button>
-                  <button className="car-next" type="button" aria-label="Next archetype">
-                    <Icon d={CHEVRON_RIGHT} size={19} sw={1.5} />
+                  {/* The wheel moves by itself, so it can be stopped (WCAG 2.2.2). Christina took the visible button
+                      out on Dec 22. This one stays out of sight until the keyboard reaches it. Hidden until the script
+                      that moves the wheel runs. */}
+                  <button className="car-pause" type="button" data-state="playing" hidden>
+                    Pause the motion
                   </button>
                 </div>
                 <span className="sr" role="status" id="slideStatus"></span>

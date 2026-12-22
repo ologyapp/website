@@ -45,6 +45,16 @@ export function enhance(doc: Document): () => void {
     cleanups.push(() => sized.disconnect());
   }
 
+  // ---------- the bar stays in view (Christina, Dec 22). The home header is pinned here, so that with scripts off it
+  // is the plain row it always was. Once the page has moved, the bar of any page closes up into glass.
+  const bar = root.querySelector<HTMLElement>(".top, .backbar");
+  if (bar) {
+    bar.classList.add("pinned");
+    const stick = () => bar.classList.toggle("stuck", win.scrollY > 8);
+    stick();
+    on(win, "scroll", stick, { passive: true });
+  }
+
   // ---------- gentle motion, on every page
   // A block that starts below the screen waits, then eases in as it arrives.
   // A block already on screen at load is never hidden, so nothing flashes.
@@ -244,11 +254,17 @@ export function enhance(doc: Document): () => void {
   const examples = all(".example");
   const auras = all(".aura");
   const segments = all(".pick");
-  const travel = root.querySelector<SVGGElement>(".travel");
+  const bodies = Array.from(root.querySelectorAll<SVGGElement>(".orbit .body"));
   const trace = root.querySelector<SVGGElement>(".trace");
   const etch = root.querySelector<SVGGElement>(".etch");
   const status = $("#slideStatus")!;
-  const entries = examples.map((el) => ({ name: el.dataset.name!, tagline: el.dataset.tagline!, color: el.dataset.color!, line: el.dataset.line! }));
+  const entries = examples.map((el) => ({
+    name: el.dataset.name!,
+    tagline: el.dataset.tagline!,
+    color: el.dataset.color!,
+    line: el.dataset.line!,
+    bodies: (el.dataset.bodies ?? "").split(" "),
+  }));
   const count = entries.length;
 
   let index = 0;
@@ -274,10 +290,11 @@ export function enhance(doc: Document): () => void {
     const toned = spec.closest<HTMLElement>(".hero") ?? spec;
     toned.style.setProperty("--tone", a.color);
     toned.style.setProperty("--tone-line", a.line);
-    travel?.style.setProperty("--turn", `${angle}deg`);
+    // The bodies this archetype's chapter names come into view and the rest leave. They never stop circling.
+    bodies.forEach((b) => b.classList.toggle("on", a.bodies.includes(b.dataset.body!)));
     trace?.style.setProperty("--tilt", `${-angle * 1.7}deg`);
     etch?.style.setProperty("--angle", `${-angle * 0.22}deg`);
-    center.setAttribute("aria-label", `View the ${a.name} reading. ${a.tagline}`);
+    center.setAttribute("aria-label", `Browse archetypes. Showing ${a.name}. ${a.tagline}`);
     examples.forEach((el, i) => {
       el.classList.toggle("visible", i === index);
       auras[i]?.classList.toggle("active", i === index);
@@ -316,9 +333,6 @@ export function enhance(doc: Document): () => void {
       reading();
     }),
   );
-  on(center, "click", reading);
-  on($(".car-prev"), "click", () => setHero(index - 1, -1));
-  on($(".car-next"), "click", () => setHero(index + 1, 1));
   on(spec, "keydown", (e) => {
     if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
       e.preventDefault();
@@ -381,10 +395,12 @@ export function enhance(doc: Document): () => void {
     win.clearTimeout(tick);
     if (!held()) tick = win.setTimeout(drift, DRIFT);
   }
+  // The stop holds everything that moves by itself in the wheel: the change of archetype and the turn of the bodies.
   function label() {
     if (!toggle) return;
-    toggle.setAttribute("aria-label", playing ? "Pause the archetypes" : "Play the archetypes");
+    toggle.textContent = playing ? "Pause the motion" : "Play the motion";
     toggle.dataset.state = playing ? "playing" : "paused";
+    stage.classList.toggle("still", !playing);
   }
   if (toggle) {
     toggle.hidden = false;
