@@ -80,10 +80,9 @@ ok("no keyframes rule anywhere is written inside the page scope", css.indexOf(".
 ok("the soft focus of a tall animal is not cut along the window's top and foot", css.includes(".plate-wipe{position:absolute;inset:-6cqi 0;display:grid;place-items:center;"));
 
 // ---------- the cards, with less blank (Christina, Dec 22)
-// 0.7 of a hundredth of the card's inner width for each of her pixels. Her widest animal is 107.5, so none passes 76
-// percent of the width, at any size of card. At 1440 the inner width is 314.6, which makes it 2.2 times her first size.
-const widest = Math.max(...Object.values(ANIMALS).map((a) => a.w));
-ok("from 860 up the animal is measured against its card, about 2.2 times its first size at 1440, in her proportions", css.includes(".c-beast{grid-area:beast;align-self:center;display:block;width:calc(var(--bw) * .7cqi);height:45.4cqi;background:var(--acc);") && /\.arch-card\{[^}]*container-type:inline-size;/.test(css) && widest * 0.7 < 76 && Math.abs(0.7 * 3.146 - 2.2) < 0.01 && Math.abs(64.8 * 0.7 - 45.4) < 0.05);
+// Christina, Dec 22 1:13 PM ET. At 2.2 times the animals were way too big. 1.3 times her first size at 1440, 1.08 at 860,
+// and no growth with a wider card.
+ok("from 860 up the animal is 1.3 times its first size at 1440, in her proportions, and does not grow with the card", css.includes(".c-beast{grid-area:beast;align-self:center;display:block;width:calc(var(--bw) * .9px + var(--bw) * .4 * var(--t));height:calc(58.3px + 25.9 * var(--t));background:var(--acc);") && !/\.c-beast\{[^}]*cqi/.test(css) && Math.abs(64.8 * 0.9 - 58.3) < 0.05 && Math.abs(64.8 * 0.4 - 25.9) < 0.05);
 ok("the card is as tall as what it holds, with a short breath above the foot", /\.arch-card\{[^}]*grid-template-rows:auto calc\(10px \+ 16 \* var\(--t\)\) auto auto auto minmax\(calc\(14px \+ 10 \* var\(--t\)\),1fr\) auto;/.test(css) && !/\.arch-card\{[^}]*aspect-ratio:371/.test(css));
 ok("the cards of a row are one height", css.includes(".cards>li{display:grid}") && /\.arch-card\{[^}]*width:100%;align-self:stretch;/.test(css));
 ok("the phone tiles keep their size", /@media\(max-width:859px\)\{[\s\S]*? \.c-beast\{align-self:end;width:calc\(var\(--bw\) \* \.5px \+ var\(--bw\) \* \.5 \* var\(--t\)\);height:calc\(var\(--bh\) \* \.5px \+ var\(--bh\) \* \.5 \* var\(--t\)\)\}/.test(css));

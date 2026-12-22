@@ -658,11 +658,10 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
 .c-num{grid-area:num;color:var(--muted);font:400 var(--fs-xs)/1.4 Satoshi,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em}
 /* The archetype's animal (Christina, Dec 22). One drawing used as a mask over the accent, so the colour is the archetype's
    own. --bw and --bh are its size on her first card (lib/animals.ts), and keep her proportions between the animals. She
-   then found the cards too blank, so from 860 up the animal is measured against its card, 0.7 of a hundredth of the
-   card's width for each of her pixels, about 2.2 times her first size at 1440 and more on a wider card. Its box is one
-   height on every card, so every name below starts on one line across a row. The card is as tall as what it holds, with
-   a short breath above the foot. */
-.c-beast{grid-area:beast;align-self:center;display:block;width:calc(var(--bw) * .7cqi);height:45.4cqi;background:var(--acc);
+   then found the cards too blank, and then the first enlargement, 2.2 times, way too big. From 860 up the animal is
+   1.3 times her first size at 1440 and does not grow with a wider card. Its box is one height on every card, so every
+   name below starts on one line across a row. The card is as tall as what it holds, with a short breath above the foot. */
+.c-beast{grid-area:beast;align-self:center;display:block;width:calc(var(--bw) * .9px + var(--bw) * .4 * var(--t));height:calc(58.3px + 25.9 * var(--t));background:var(--acc);
  -webkit-mask:var(--art) left center/contain no-repeat;mask:var(--art) left center/contain no-repeat}
 .c-name{grid-area:name;margin-top:calc(5px + 6 * var(--t));color:var(--title);font:400 var(--fs-h4)/1.18 var(--display);letter-spacing:-.018em;text-wrap:balance}
 .c-tag{grid-area:tag;margin-top:calc(6px + 8 * var(--t));color:var(--body);font:400 var(--fs-md)/1.5 Satoshi,sans-serif}
