@@ -39,8 +39,17 @@ html:has(.o2 dialog[open]){overflow:hidden}
 @keyframes o2-twinkle{to{opacity:.5}}
 @keyframes o2-star{50%{opacity:.06}}
 @keyframes o2-orbit{to{transform:rotate(360deg)}}
-/* OLG-575. One archetype on the library's plate. In for 1.2 seconds, held to 5.5, out by 6.7, of a turn of 82.5. */
-@keyframes o2-plate{0%{opacity:0;visibility:visible}1.4545%,6.6667%{opacity:1;visibility:visible}8.1212%{opacity:0;visibility:visible}8.13%,100%{opacity:0;visibility:hidden}}
+/* OLG-575. The change from one archetype to the next on the library's plate, of a turn of 82.5 seconds. Each archetype
+   has 5.5 seconds. Coming in, its drawing is drawn across from the left behind a soft edge as it comes into focus, the
+   mark on the rim arrives from the notch before, the glow opens, and its four lines roll up into place one after
+   another. Going out, the same edge clears it as the next is drawn, the mark moves on to the next notch, and its lines
+   roll up and away. The beat turns over each time an archetype has settled, which is when a hold may begin. */
+@keyframes o2-plate{0%,8.5576%{visibility:visible}8.5577%,to{visibility:hidden}}
+@keyframes o2-plate-glow{0%{opacity:0;transform:scale(.84);animation-timing-function:cubic-bezier(.16,1,.3,1)}1.697%{opacity:1;transform:scale(1)}6.6667%{opacity:1;transform:scale(1);animation-timing-function:cubic-bezier(.5,0,.5,1)}8.4848%,to{opacity:0;transform:scale(1.08)}}
+@keyframes o2-plate-wipe{0%,.0606%{-webkit-mask-position:100% 0;mask-position:100% 0;transform:scale(1.05);filter:blur(6px);animation-timing-function:cubic-bezier(.4,0,.2,1)}.9091%{filter:blur(0px)}1.8788%{-webkit-mask-position:50% 0;mask-position:50% 0;transform:scale(1);filter:blur(0px)}6.7273%{-webkit-mask-position:50% 0;mask-position:50% 0;transform:scale(1);filter:blur(0px);animation-timing-function:cubic-bezier(.4,0,.2,1)}8.5455%,to{-webkit-mask-position:0% 0;mask-position:0% 0;transform:scale(.97);filter:blur(8px)}}
+@keyframes o2-plate-mark{0%{opacity:0;transform:rotate(calc((var(--i) - 1) * 24deg));animation-timing-function:cubic-bezier(.7,0,.2,1)}1.4545%{opacity:1;transform:rotate(calc(var(--i) * 24deg))}6.6667%{opacity:1;transform:rotate(calc(var(--i) * 24deg));animation-timing-function:cubic-bezier(.7,0,.2,1)}8.1212%,to{opacity:0;transform:rotate(calc((var(--i) + 1) * 24deg))}}
+@keyframes o2-plate-line{0%,.6667%{transform:translateY(calc(100% + 10px));animation-timing-function:cubic-bezier(.16,1,.3,1)}1.5758%{transform:translateY(0)}6.6667%{transform:translateY(0);animation-timing-function:cubic-bezier(.5,0,.75,0)}7.0788%,to{transform:translateY(calc(-100% - 10px))}}
+@keyframes o2-plate-beat{to{outline-offset:0}}
 @keyframes o2-lit{from{background-color:#3a6aa31f}}
 @keyframes o2-glow{to{box-shadow:0 0 0 .9px #ededf2,0 0 40px #ededf27a}}
 /* The archetype in view. Registered as colours so a change of archetype eases the wheel from one accent to the next. */
@@ -585,8 +594,9 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
    its reveal: the accent laid over the app's inset dark, strongest at the top. */
 /* OLG-575 (Dec 22), a proposal. The opening in the site's two columns. Her words at the left, the sentence as wide as
    the headline, as on home. At the right a plate the width of the home wheel, one archetype's animal large in its accent,
-   fading through the fifteen every 5.5 seconds. Each archetype is one list item on its own delay of one animation, so
-   nothing runs on a timer. The plate holds while the pointer is on it, while it is off screen, and on its stop. */
+   moving through the fifteen every 5.5 seconds. Each archetype is one list item on its own delay of the same animations,
+   so nothing runs on a timer. The plate holds on a settled archetype while the pointer is on it and on its stop, and
+   rests while it is off screen. */
 .lib-intro{position:relative;background:linear-gradient(#1f2a4a00 0,#1f2a4a57 100%),var(--ink)}
 .lib-intro .wrap{position:relative;z-index:1}
 .lib-opening{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
@@ -595,24 +605,37 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
 .lib-copy h1 span{display:block}
 .lib-copy p:last-child{width:0;min-width:100%;font-size:var(--fs-xl);line-height:1.55;color:var(--body)}
 .plate-box{position:relative;justify-self:end;width:min(100%,548px)}
-.plate{--ps:1;--win-top:13.5cqi;position:relative;aspect-ratio:1;container-type:inline-size;isolation:isolate;color:var(--title)}
+.plate{--ps:1;--win-top:13.5cqi;position:relative;aspect-ratio:1;container-type:inline-size;isolation:isolate;color:var(--title);animation:o2-plate-beat 5.5s linear infinite;animation-delay:-.4s}
 .plate-rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .plate ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
-.plate li{position:absolute;inset:0;display:grid;justify-items:center;align-content:end;padding-bottom:8cqi;text-align:center;opacity:0;visibility:hidden;
- animation:o2-plate 82.5s linear infinite;animation-delay:calc((var(--i) - 15) * 5.5s - 1.2s)}
-.plate:hover li,.plate.still li,.plate.resting li{animation-play-state:paused}
+.plate li{--d:calc((var(--i) - 15) * 5.5s - 2s);position:absolute;inset:0;display:grid;justify-items:center;align-content:end;padding-bottom:8cqi;text-align:center;visibility:hidden;pointer-events:none;
+ animation:o2-plate 82.5s linear infinite;animation-delay:var(--d)}
+.plate:is(.held,.resting),.plate:is(.held,.resting) li,.plate:is(.held,.resting) li *,.plate:is(.held,.resting) li:before{animation-play-state:paused}
 .plate li:before{content:"";position:absolute;inset:-14%;z-index:-1;border-radius:50%;pointer-events:none;
- background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 20%,transparent) 0,color-mix(in srgb,var(--acc) 6%,transparent) 62%,transparent 100%)}
-.plate-mark{position:absolute;inset:0;transform:rotate(calc(var(--i) * 24deg));pointer-events:none}
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 20%,transparent) 0,color-mix(in srgb,var(--acc) 6%,transparent) 62%,transparent 100%);
+ animation:o2-plate-glow 82.5s linear infinite;animation-delay:var(--d)}
+.plate-mark{position:absolute;inset:0;transform:rotate(calc(var(--i) * 24deg));pointer-events:none;animation:o2-plate-mark 82.5s linear infinite;animation-delay:var(--d)}
 .plate-mark:before{content:"";position:absolute;left:calc(50% - 1px);top:0;width:2px;height:2.2cqi;border-radius:1px;background:var(--acc)}
-.plate-art{position:absolute;left:0;right:0;top:var(--win-top);height:calc(45.6cqi * var(--ps));display:grid;place-items:center;pointer-events:none;
+.plate-art{position:absolute;left:0;right:0;top:var(--win-top);height:calc(45.6cqi * var(--ps));pointer-events:none;
  filter:drop-shadow(0 0 4.7cqi color-mix(in srgb,var(--acc) 38%,transparent))}
+/* The soft edge that draws a drawing in and clears it. One picture four windows wide. The window shows its clear middle
+   at rest, its right end before the drawing comes and its left end after it has gone, so the edge that clears one
+   archetype is the edge that draws the next. */
+.plate-wipe{position:absolute;inset:0;display:grid;place-items:center;
+ -webkit-mask:linear-gradient(100deg,transparent 0,transparent 27%,#000000 35.5%,#000000 64.5%,transparent 73%,transparent 100%) 50% 0/400% 100% no-repeat;mask:linear-gradient(100deg,transparent 0,transparent 27%,#000000 35.5%,#000000 64.5%,transparent 73%,transparent 100%) 50% 0/400% 100% no-repeat;
+ animation:o2-plate-wipe 82.5s linear infinite;animation-delay:var(--d)}
 .plate-beast{display:block;width:calc(var(--pw) * var(--ps) * 1cqi);height:calc(var(--ph) * var(--ps) * 1cqi);background:var(--acc);
  -webkit-mask:var(--art) center/contain no-repeat;mask:var(--art) center/contain no-repeat}
+/* A line of the caption sits in its own window and rolls up into it, then up and out of it. */
+.plate-line{--k:0;--g:0px;display:block;overflow:hidden;padding:4px 10px 5px;margin:calc(var(--g) - 4px) -10px -5px}
+.plate-line:nth-last-child(3){--k:1;--g:clamp(4px,1.1cqi,6px)}
+.plate-line:nth-last-child(2){--k:2;--g:clamp(4px,1.1cqi,6px)}
+.plate-line:nth-last-child(1){--k:3;--g:clamp(4px,1.46cqi,8px)}
+.plate-line>*{display:block;animation:o2-plate-line 82.5s linear infinite;animation-delay:calc(var(--d) + var(--k) * 80ms)}
 .plate-num{color:var(--muted);font:400 var(--fs-xs)/1.4 Satoshi,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.14em}
-.plate-name{margin-top:clamp(4px,1.1cqi,6px);color:var(--title);font:400 clamp(22px,6.2cqi,34px)/1.15 var(--display);letter-spacing:-.02em}
-.plate-tag{margin-top:clamp(4px,1.1cqi,6px);max-width:74cqi;font:italic 400 clamp(12px,2.81cqi,15.4px)/1.35 Satoshi,sans-serif;color:color-mix(in srgb,var(--acc) 18%,#f8f7fc);text-wrap:balance}
-.plate-open{margin-top:clamp(4px,1.46cqi,8px);min-height:32px;padding:0 10px;border:0;background:none;cursor:pointer;color:color-mix(in srgb,var(--acc) 44%,#f8f7fc);
+.plate-name{color:var(--title);font:400 clamp(22px,6.2cqi,34px)/1.15 var(--display);letter-spacing:-.02em}
+.plate-tag{max-width:74cqi;font:italic 400 clamp(12px,2.81cqi,15.4px)/1.35 Satoshi,sans-serif;color:color-mix(in srgb,var(--acc) 18%,#f8f7fc);text-wrap:balance}
+.plate-open{min-height:32px;padding:0 10px;border:0;background:none;cursor:pointer;pointer-events:auto;color:color-mix(in srgb,var(--acc) 44%,#f8f7fc);
  font:500 clamp(12.5px,2.54cqi,13.9px)/1.5 Satoshi,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
 .plate-open:hover{color:var(--title)}
 .plate-pause{position:absolute;left:50%;bottom:-8px;z-index:3;transform:translateX(-50%);height:44px;padding:0 18px;border:1px solid #ededf240;border-radius:22px;background:#0d1220c7;color:var(--title);font:500 var(--fs-sm)/1 Satoshi,sans-serif;white-space:nowrap;opacity:0;pointer-events:none}
@@ -623,8 +646,9 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
 .lib-head .eyebrow{font:500 var(--fs-xs)/1.45 Satoshi,sans-serif;letter-spacing:.16em}
 .lib-head p{color:var(--body);font-size:var(--fs-lg)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(8px + 12 * var(--t))}
-.arch-card{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto calc(12px + 35 * var(--t)) calc(32.4px + 32.4 * var(--t)) auto auto 1fr auto;grid-template-areas:"kind num" ". ." "beast beast" "name name" "tag tag" ". ." "foot foot";
- width:100%;aspect-ratio:371/420;padding:calc(14px + 13 * var(--t)) calc(14px + 14 * var(--t));border:1px solid #3a4566cc;border-radius:calc(12px + 6 * var(--t));text-align:left;
+.cards>li{display:grid}
+.arch-card{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto calc(10px + 16 * var(--t)) auto auto auto minmax(calc(14px + 10 * var(--t)),1fr) auto;grid-template-areas:"kind num" ". ." "beast beast" "name name" "tag tag" ". ." "foot foot";
+ width:100%;align-self:stretch;container-type:inline-size;padding:calc(14px + 13 * var(--t)) calc(14px + 14 * var(--t));border:1px solid #3a4566cc;border-radius:calc(12px + 6 * var(--t));text-align:left;
  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,transparent) 0,color-mix(in srgb,var(--acc) 6%,transparent) 60%,transparent 100%),var(--inset);
  transition:transform .35s cubic-bezier(.2,.6,.2,1),border-color .3s,box-shadow .35s}
 .arch-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--acc) 55%,#3a4566);box-shadow:0 18px 40px -22px color-mix(in srgb,var(--acc) 50%,#000000)}
@@ -632,9 +656,12 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
 .c-kind{grid-area:kind;color:var(--muted);font:500 var(--fs-xs)/1.4 Satoshi,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .c-num{grid-area:num;color:var(--muted);font:400 var(--fs-xs)/1.4 Satoshi,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em}
 /* The archetype's animal (Christina, Dec 22). One drawing used as a mask over the accent, so the colour is the archetype's
-   own. --bw and --bh are its size on her card at 1440 (lib/animals.ts). It sits in a row of one height, in the middle of
-   that row, starting on the text edge, so every name below it starts on one line across the row of cards. */
-.c-beast{grid-area:beast;align-self:center;display:block;width:calc(var(--bw) * .5px + var(--bw) * .5 * var(--t));height:calc(var(--bh) * .5px + var(--bh) * .5 * var(--t));background:var(--acc);
+   own. --bw and --bh are its size on her first card (lib/animals.ts), and keep her proportions between the animals. She
+   then found the cards too blank, so from 860 up the animal is measured against its card, 0.7 of a hundredth of the
+   card's width for each of her pixels, about 2.2 times her first size at 1440 and more on a wider card. Its box is one
+   height on every card, so every name below starts on one line across a row. The card is as tall as what it holds, with
+   a short breath above the foot. */
+.c-beast{grid-area:beast;align-self:center;display:block;width:calc(var(--bw) * .7cqi);height:45.4cqi;background:var(--acc);
  -webkit-mask:var(--art) left center/contain no-repeat;mask:var(--art) left center/contain no-repeat}
 .c-name{grid-area:name;margin-top:calc(5px + 6 * var(--t));color:var(--title);font:400 var(--fs-h4)/1.18 var(--display);letter-spacing:-.018em;text-wrap:balance}
 .c-tag{grid-area:tag;margin-top:calc(6px + 8 * var(--t));color:var(--body);font:400 var(--fs-md)/1.5 Satoshi,sans-serif}
@@ -690,7 +717,7 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
  .arch-card{aspect-ratio:110/160;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto minmax(0,.55fr) auto;grid-template-areas:"num num" "beast beast" "name name" ". ." "foot foot";padding:14px;border-color:#3a4566e6;border-radius:12px}
  .c-kind,.c-of,.c-tag,.c-foot svg{display:none}
  .c-num{color:var(--body)}
- .c-beast{align-self:end}
+ .c-beast{align-self:end;width:calc(var(--bw) * .5px + var(--bw) * .5 * var(--t));height:calc(var(--bh) * .5px + var(--bh) * .5 * var(--t))}
  .c-name{margin:7px 0 0;font-size:var(--fs-xl);line-height:1.22}
  .c-foot{padding:0;border:0;color:var(--ice);font-size:var(--fs-xs);font-weight:400}
 }
@@ -1010,7 +1037,8 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
  .ambient,.travel,.orbit .lap,.orbit .unspin,.pins,.stars .tw,.moons span:nth-child(4),.plate li{animation:none!important}
- .plate li:first-child{opacity:1;visibility:visible}
+ .plate,.plate li *,.plate li:before{animation:none!important}
+ .plate li:first-child{visibility:visible}
 }
 @media(forced-colors:active){
  .glass,.pick,#inside [role=tab][aria-selected=true]{border:1px solid ButtonText}

@@ -73,12 +73,13 @@ ok("a few of the brighter stars twinkle, and rest off screen", [...STARS_SVG.mat
 // ---------- the animals of the library
 const dslugs = DIRECTORY.map((a) => a.slug);
 ok("all fifteen archetypes have an animal", dslugs.length === 15 && dslugs.every((s) => ANIMALS[s] && ANIMALS[s].w > 20 && ANIMALS[s].w <= 111 && ANIMALS[s].h > 20 && ANIMALS[s].h <= 65) && Object.keys(ANIMALS).length === 15, dslugs.filter((s) => !ANIMALS[s]));
-const sizes = dslugs.map((s) => (fs.existsSync(path.join(root, `public/v2/animals/${s}-s.webp`)) ? fs.statSync(path.join(root, `public/v2/animals/${s}-s.webp`)).size : 0));
-ok("every animal has its drawing, none over 45 KB", sizes.every((n) => n > 5000 && n < 45000), sizes);
+// OLG-575. One drawing of each animal serves the plate, the cards and the profiles, 760 px on its long side.
+const sizes = dslugs.map((s) => (fs.existsSync(path.join(root, `public/v2/animals/${s}-l.webp`)) ? fs.statSync(path.join(root, `public/v2/animals/${s}-l.webp`)).size : 0));
+ok("every animal has its drawing, none over 90 KB", sizes.every((n) => n > 5000 && n < 90000), sizes);
 ok("the pairing is Christina's", ANIMALS["pattern-sentinel"].animal === "Praying mantis" && ANIMALS["breakout-hunter"].animal === "Cheetah" && ANIMALS["volatility-warden"].animal === "Gorilla" && ANIMALS["risk-alchemist"].animal === "Octopus" && ANIMALS["trend-tactician"].animal === "Platypus");
 ok("each card and each profile carries the animal where the accent line was", [...dir.matchAll(/<i className="c-beast" aria-hidden="true" style=\{animalArt\(a\.slug\)\}><\/i>/g)].length === 2 && !/c-dash/.test(dir + css));
 ok("an animal is a mask over the archetype's own accent, so it has no colour of its own", /\.c-beast\{[^}]*background:var\(--acc\);\s*-webkit-mask:var\(--art\) left center\/contain no-repeat;mask:var\(--art\) left center\/contain no-repeat\}/.test(css));
-ok("the animal's row is one height, so the names of a row of cards start on one line", /\.arch-card\{[^}]*grid-template-rows:auto calc\(12px \+ 35 \* var\(--t\)\) calc\(32\.4px \+ 32\.4 \* var\(--t\)\) auto auto 1fr auto;grid-template-areas:"kind num" "\. \." "beast beast" "name name" "tag tag" "\. \." "foot foot"/.test(css) && /\.c-beast\{grid-area:beast;align-self:center;/.test(css));
+ok("the animal's row is one height, so the names of a row of cards start on one line", /\.arch-card\{[^}]*grid-template-rows:auto calc\(10px \+ 16 \* var\(--t\)\) auto auto auto minmax\(calc\(14px \+ 10 \* var\(--t\)\),1fr\) auto;grid-template-areas:"kind num" "\. \." "beast beast" "name name" "tag tag" "\. \." "foot foot"/.test(css) && /\.c-beast\{grid-area:beast;align-self:center;display:block;width:calc\(var\(--bw\) \* \.7cqi\);height:45\.4cqi;/.test(css));
 ok("the animal is never announced and no animal is named on the page", !/\{ANIMALS\[|\.animal\b/.test(code(dir)));
 
 console.log(failed ? `\n${failed} failed` : "\nall passed");

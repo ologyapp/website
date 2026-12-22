@@ -8,8 +8,11 @@
 // short accent line, and the opening sits on the app's field of stars.
 //
 // OLG-575 (Dec 22), a proposal. The opening takes the site's two columns, her words at the left and a plate at the right.
-// The plate shows one archetype's animal large in its accent and fades through the fifteen in the library's own order,
-// one every 5.5 seconds like the wheel on home. The fade is a stylesheet animation, so nothing here runs on a timer. The
+// The plate shows one archetype's animal large in its accent and moves through the fifteen in the library's own order,
+// one every 5.5 seconds like the wheel on home. Christina, Dec 22, found a plain fade too basic, so the change is drawn.
+// The drawing is drawn across behind a soft edge as the last one is cleared, the mark on the rim moves on a notch, and the
+// caption rolls up a line at a time. It is all stylesheet animation, so nothing here runs on a timer. The cards below
+// carry the animal at about twice its first size, in a shorter card, since she found the cards too blank. The
 // plate is a picture of what the cards below already say, so it is hidden from assistive technology and its link is for
 // the pointer. The cards stay the way to every profile.
 
@@ -67,14 +70,24 @@ export default function ArchetypesPage() {
                     <li key={a.slug} style={{ ...tone(a), "--i": i } as React.CSSProperties}>
                       <i className="plate-mark"></i>
                       <span className="plate-art">
-                        <i className="plate-beast" style={{ ...animalArt(a.slug, "l"), ...onPlate(a.slug) }}></i>
+                        <span className="plate-wipe">
+                          <i className="plate-beast" style={{ ...animalArt(a.slug), ...onPlate(a.slug) }}></i>
+                        </span>
                       </span>
-                      <span className="plate-num">{a.number} / 15</span>
-                      <span className="plate-name">{a.name}</span>
-                      <span className="plate-tag">{a.tagline}</span>
-                      <button type="button" className="plate-open" data-peek={i} tabIndex={-1}>
-                        View profile
-                      </button>
+                      <span className="plate-line">
+                        <span className="plate-num">{a.number} / 15</span>
+                      </span>
+                      <span className="plate-line">
+                        <span className="plate-name">{a.name}</span>
+                      </span>
+                      <span className="plate-line">
+                        <span className="plate-tag">{a.tagline}</span>
+                      </span>
+                      <span className="plate-line">
+                        <button type="button" className="plate-open" data-peek={i} tabIndex={-1}>
+                          View profile
+                        </button>
+                      </span>
                     </li>
                   ))}
                 </ol>

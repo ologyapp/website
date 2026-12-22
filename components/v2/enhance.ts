@@ -184,16 +184,40 @@ export function enhance(doc: Document): () => void {
     );
   }
 
-  // OLG-575. The plate fades through the fifteen in the stylesheet. Its stop is out of sight until the keyboard reaches
-  // it, like the wheel's on home, and it holds the plate on the archetype it is showing.
+  // OLG-575. The plate moves through the fifteen in the stylesheet. A hold never freezes it half way through a change. It
+  // waits for the plate's beat, which turns over each time an archetype has settled, and holds from there. The pointer on
+  // the plate asks for a hold, and so does the stop, which is out of sight until the keyboard reaches it.
   const plate = $(".plate");
   const plateStop = $<HTMLButtonElement>(".plate-pause");
   if (plate && plateStop && !win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let stopped = false;
+    let over = false;
+    const settled = () => {
+      const beat = plate.getAnimations?.().find((a) => (a as CSSAnimation).animationName === "o2-plate-beat");
+      const at = beat?.effect?.getComputedTiming().progress;
+      return typeof at !== "number" || at < 0.68;
+    };
+    const hold = () => {
+      if (!stopped && !over) plate.classList.remove("held");
+      else if (settled()) plate.classList.add("held");
+    };
     plateStop.hidden = false;
     on(plateStop, "click", () => {
-      const still = plate.classList.toggle("still");
-      plateStop.textContent = still ? "Play the motion" : "Pause the motion";
-      plateStop.dataset.state = still ? "paused" : "playing";
+      stopped = !stopped;
+      plateStop.textContent = stopped ? "Play the motion" : "Pause the motion";
+      plateStop.dataset.state = stopped ? "paused" : "playing";
+      hold();
+    });
+    on(plate, "pointerenter", () => {
+      over = true;
+      hold();
+    });
+    on(plate, "pointerleave", () => {
+      over = false;
+      hold();
+    });
+    on(plate, "animationiteration", (e) => {
+      if (e.target === plate) hold();
     });
     if ("IntersectionObserver" in win) {
       const seen = new IntersectionObserver(([e]) => plate.classList.toggle("resting", !e.isIntersecting));
