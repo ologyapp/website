@@ -167,13 +167,14 @@ export function enhance(doc: Document): () => void {
   cleanups.push(() => dialogs.forEach((d) => d.open && d.close()));
 
   // ---------- the library. Each card opens that archetype's profile.
-  const openers = all("[data-read]");
+  // OLG-575. The plate on the library's opening opens the same profile as its card.
+  const openers = all("[data-read], [data-peek]");
   if (openers.length) {
     const read = $<HTMLDialogElement>("#profile")!;
     const readings = all("[data-reading]");
     openers.forEach((b) =>
       on(b, "click", () => {
-        const k = Number(b.dataset.read);
+        const k = Number(b.dataset.read ?? b.dataset.peek);
         const now = readings[k];
         read.style.setProperty("--acc", now.dataset.color ?? "#7fa8d4");
         read.setAttribute("aria-label", `${now.dataset.name} profile`);
@@ -181,6 +182,24 @@ export function enhance(doc: Document): () => void {
         show(read);
       }),
     );
+  }
+
+  // OLG-575. The plate fades through the fifteen in the stylesheet. Its stop is out of sight until the keyboard reaches
+  // it, like the wheel's on home, and it holds the plate on the archetype it is showing.
+  const plate = $(".plate");
+  const plateStop = $<HTMLButtonElement>(".plate-pause");
+  if (plate && plateStop && !win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    plateStop.hidden = false;
+    on(plateStop, "click", () => {
+      const still = plate.classList.toggle("still");
+      plateStop.textContent = still ? "Play the motion" : "Pause the motion";
+      plateStop.dataset.state = still ? "paused" : "playing";
+    });
+    if ("IntersectionObserver" in win) {
+      const seen = new IntersectionObserver(([e]) => plate.classList.toggle("resting", !e.isIntersecting));
+      seen.observe(plate);
+      cleanups.push(() => seen.disconnect());
+    }
   }
 
   // ---------- the guide. The 2020 chart's three views, and the source numbers.

@@ -39,6 +39,8 @@ html:has(.o2 dialog[open]){overflow:hidden}
 @keyframes o2-twinkle{to{opacity:.5}}
 @keyframes o2-star{50%{opacity:.06}}
 @keyframes o2-orbit{to{transform:rotate(360deg)}}
+/* OLG-575. One archetype on the library's plate. In for 1.2 seconds, held to 5.5, out by 6.7, of a turn of 82.5. */
+@keyframes o2-plate{0%{opacity:0;visibility:visible}1.4545%,6.6667%{opacity:1;visibility:visible}8.1212%{opacity:0;visibility:visible}8.13%,100%{opacity:0;visibility:hidden}}
 @keyframes o2-lit{from{background-color:#3a6aa31f}}
 @keyframes o2-glow{to{box-shadow:0 0 0 .9px #ededf2,0 0 40px #ededf27a}}
 /* The archetype in view. Registered as colours so a change of archetype eases the wheel from one accent to the next. */
@@ -581,9 +583,41 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
 
 /* ---------- the archetype library (OLG-565, Dec 19). Each card is mixed from its locked accent the way the app mixes
    its reveal: the accent laid over the app's inset dark, strongest at the top. */
-.lib-intro{position:relative;text-align:center;background:linear-gradient(#1f2a4a00 0,#1f2a4a57 100%),var(--ink)}
-.lib-intro .wrap{position:relative;z-index:1;display:grid;justify-items:center;gap:calc(18px + 6 * var(--t))}
-.lib-intro p:last-child{max-width:960px;font-size:var(--fs-xl);line-height:1.55;color:var(--body);text-wrap:balance}
+/* OLG-575 (Dec 22), a proposal. The opening in the site's two columns. Her words at the left, the sentence as wide as
+   the headline, as on home. At the right a plate the width of the home wheel, one archetype's animal large in its accent,
+   fading through the fifteen every 5.5 seconds. Each archetype is one list item on its own delay of one animation, so
+   nothing runs on a timer. The plate holds while the pointer is on it, while it is off screen, and on its stop. */
+.lib-intro{position:relative;background:linear-gradient(#1f2a4a00 0,#1f2a4a57 100%),var(--ink)}
+.lib-intro .wrap{position:relative;z-index:1}
+.lib-opening{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.lib-copy{display:grid;justify-items:start;gap:calc(18px + 6 * var(--t));min-width:0;width:fit-content;max-width:100%}
+.lib-copy h1{text-wrap:initial}
+.lib-copy h1 span{display:block}
+.lib-copy p:last-child{width:0;min-width:100%;font-size:var(--fs-xl);line-height:1.55;color:var(--body)}
+.plate-box{position:relative;justify-self:end;width:min(100%,548px)}
+.plate{--ps:1;--win-top:13.5cqi;position:relative;aspect-ratio:1;container-type:inline-size;isolation:isolate;color:var(--title)}
+.plate-rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.plate ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.plate li{position:absolute;inset:0;display:grid;justify-items:center;align-content:end;padding-bottom:8cqi;text-align:center;opacity:0;visibility:hidden;
+ animation:o2-plate 82.5s linear infinite;animation-delay:calc((var(--i) - 15) * 5.5s - 1.2s)}
+.plate:hover li,.plate.still li,.plate.resting li{animation-play-state:paused}
+.plate li:before{content:"";position:absolute;inset:-14%;z-index:-1;border-radius:50%;pointer-events:none;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 20%,transparent) 0,color-mix(in srgb,var(--acc) 6%,transparent) 62%,transparent 100%)}
+.plate-mark{position:absolute;inset:0;transform:rotate(calc(var(--i) * 24deg));pointer-events:none}
+.plate-mark:before{content:"";position:absolute;left:calc(50% - 1px);top:0;width:2px;height:2.2cqi;border-radius:1px;background:var(--acc)}
+.plate-art{position:absolute;left:0;right:0;top:var(--win-top);height:calc(45.6cqi * var(--ps));display:grid;place-items:center;pointer-events:none;
+ filter:drop-shadow(0 0 4.7cqi color-mix(in srgb,var(--acc) 38%,transparent))}
+.plate-beast{display:block;width:calc(var(--pw) * var(--ps) * 1cqi);height:calc(var(--ph) * var(--ps) * 1cqi);background:var(--acc);
+ -webkit-mask:var(--art) center/contain no-repeat;mask:var(--art) center/contain no-repeat}
+.plate-num{color:var(--muted);font:400 var(--fs-xs)/1.4 Satoshi,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.14em}
+.plate-name{margin-top:clamp(4px,1.1cqi,6px);color:var(--title);font:400 clamp(22px,6.2cqi,34px)/1.15 var(--display);letter-spacing:-.02em}
+.plate-tag{margin-top:clamp(4px,1.1cqi,6px);max-width:74cqi;font:italic 400 clamp(12px,2.81cqi,15.4px)/1.35 Satoshi,sans-serif;color:color-mix(in srgb,var(--acc) 18%,#f8f7fc);text-wrap:balance}
+.plate-open{margin-top:clamp(4px,1.46cqi,8px);min-height:32px;padding:0 10px;border:0;background:none;cursor:pointer;color:color-mix(in srgb,var(--acc) 44%,#f8f7fc);
+ font:500 clamp(12.5px,2.54cqi,13.9px)/1.5 Satoshi,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.plate-open:hover{color:var(--title)}
+.plate-pause{position:absolute;left:50%;bottom:-8px;z-index:3;transform:translateX(-50%);height:44px;padding:0 18px;border:1px solid #ededf240;border-radius:22px;background:#0d1220c7;color:var(--title);font:500 var(--fs-sm)/1 Satoshi,sans-serif;white-space:nowrap;opacity:0;pointer-events:none}
+.plate-pause:focus-visible{opacity:1;pointer-events:auto}
+.plate-pause[hidden]{display:none}
 .library-cards{padding:var(--sec) 0;background:var(--ink)}
 .lib-head{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:calc(44px + 26 * var(--t))}
 .lib-head .eyebrow{font:500 var(--fs-xs)/1.45 Satoshi,sans-serif;letter-spacing:.16em}
@@ -831,6 +865,15 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  .menu-button:hover{background:#ededf212}
  .hero{padding:92px 0 30px;background:radial-gradient(120% 44% at 50% 62%,color-mix(in srgb,var(--tone-line) 20%,transparent) 0,color-mix(in srgb,var(--tone-line) 6%,transparent) 60%,transparent 100%),radial-gradient(90% 40% at 20% 0,#131a2c99 0,#0d122000 100%),var(--ink)}
  .opening{grid-template-columns:minmax(0,1fr);gap:calc(29px + 30 * var(--t));justify-items:center}
+ .lib-opening{grid-template-columns:minmax(0,1fr);gap:calc(24px + 30 * var(--t));justify-items:center}
+ .lib-copy{justify-items:center;text-align:center;width:auto}
+ .lib-copy h1{text-wrap:balance}
+ .lib-copy h1 span{display:inline}
+ .lib-copy p:last-child{width:auto;min-width:0;max-width:calc(314px + 300 * var(--t));text-wrap:balance}
+ .plate-box{justify-self:center;width:min(100%,calc(342px + 140 * var(--t)))}
+ .plate{--win-top:12cqi}
+ .plate li{padding-bottom:6cqi}
+ .plate-tag{max-width:62cqi}
  .intro{justify-items:center;text-align:center;gap:16px;width:auto}
  .lead{width:auto;min-width:0;max-width:calc(314px + 300 * var(--t))}
  .intro .act{margin-top:3px;justify-content:center}
@@ -952,6 +995,7 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
  &{--fs-display:8.6vw;--fs-page:9.6vw;--fs-h2:9.2vw}
  .specimen{max-width:calc(100% - 4px)}
  .c-beast{width:calc(var(--bw) * .4px);height:calc(var(--bh) * .4px)}
+ .plate{--ps:.833}
  #inside [role=tab]{font-size:var(--fs-sm)}
  .backbar .glass{min-width:0;padding:0 12px;font-size:13px}
  .glass{min-width:0}
@@ -965,7 +1009,8 @@ dialog h2{font-size:var(--fs-h3);line-height:1.16}
 
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
- .ambient,.travel,.orbit .lap,.orbit .unspin,.pins,.stars .tw,.moons span:nth-child(4){animation:none!important}
+ .ambient,.travel,.orbit .lap,.orbit .unspin,.pins,.stars .tw,.moons span:nth-child(4),.plate li{animation:none!important}
+ .plate li:first-child{opacity:1;visibility:visible}
 }
 @media(forced-colors:active){
  .glass,.pick,#inside [role=tab][aria-selected=true]{border:1px solid ButtonText}

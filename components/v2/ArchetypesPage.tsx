@@ -6,14 +6,34 @@
 //
 // OLG-572 (Dec 22). Each card and each profile carries its archetype's animal, Christina's illustrations, in place of the
 // short accent line, and the opening sits on the app's field of stars.
+//
+// OLG-575 (Dec 22), a proposal. The opening takes the site's two columns, her words at the left and a plate at the right.
+// The plate shows one archetype's animal large in its accent and fades through the fifteen in the library's own order,
+// one every 5.5 seconds like the wheel on home. The fade is a stylesheet animation, so nothing here runs on a timer. The
+// plate is a picture of what the cards below already say, so it is hidden from assistive technology and its link is for
+// the pointer. The cards stay the way to every profile.
 
-import { animalArt } from "@/lib/animals";
+import { ANIMALS, animalArt } from "@/lib/animals";
 import { DIRECTORY } from "@/lib/directory";
 import { STARS_SVG } from "./art";
 import { BackBar, Invite, SiteFooter } from "./parts";
 import { Icon, PLUS } from "./icons";
 
 const tone = (a: { color: string; line?: string }) => ({ "--acc": a.line ?? a.color }) as React.CSSProperties;
+
+// The plate is drawn on a 548 square, the width of the wheel on home. An animal fits a 430 by 250 window in it, by its
+// own shape, and its size is given as a share of the plate so it scales with it. Fifteen marks stand on the rim.
+const PLATE = 548;
+const onPlate = (slug: string) => {
+  const { w, h } = ANIMALS[slug];
+  const k = Math.min(430 / w, 250 / h);
+  return { "--pw": +((w * k * 100) / PLATE).toFixed(2), "--ph": +((h * k * 100) / PLATE).toFixed(2) } as React.CSSProperties;
+};
+const RIM = Array.from({ length: 15 }, (_, i) => {
+  const t = (i / 15) * 2 * Math.PI - Math.PI / 2;
+  const at = (r: number) => `${(274 + r * Math.cos(t)).toFixed(2)} ${(274 + r * Math.sin(t)).toFixed(2)}`;
+  return `M${at(262)}L${at(268)}`;
+}).join("");
 
 export default function ArchetypesPage() {
   const first = DIRECTORY[0];
@@ -27,10 +47,42 @@ export default function ArchetypesPage() {
       <main id="main">
         <section className="lib-intro dir-screen" aria-labelledby="dirTitle">
           <div className="starfield" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STARS_SVG }} />
-          <div className="wrap">
-            <p className="eyebrow">The archetype library</p>
-            <h1 id="dirTitle">Meet the 15 trader archetypes</h1>
-            <p>Explore how different traders approach risk, conviction and pressure. Your birth chart is the starting point for yours.</p>
+          <div className="wrap lib-opening">
+            <div className="lib-copy">
+              <p className="eyebrow">The archetype library</p>
+              <h1 id="dirTitle">
+                Meet the 15 <span>trader archetypes</span>
+              </h1>
+              <p>Explore how different traders approach risk, conviction and pressure. Your birth chart is the starting point for yours.</p>
+            </div>
+            <div className="plate-box">
+              <div className="plate" aria-hidden="true">
+                <svg className="plate-rim" viewBox="0 0 548 548" fill="none" stroke="currentColor">
+                  <circle cx="274" cy="274" r="262" strokeOpacity=".1" />
+                  <circle cx="274" cy="274" r="226" strokeOpacity=".07" strokeDasharray="1.5 7" />
+                  <path d={RIM} strokeOpacity=".32" strokeLinecap="round" />
+                </svg>
+                <ol>
+                  {DIRECTORY.map((a, i) => (
+                    <li key={a.slug} style={{ ...tone(a), "--i": i } as React.CSSProperties}>
+                      <i className="plate-mark"></i>
+                      <span className="plate-art">
+                        <i className="plate-beast" style={{ ...animalArt(a.slug, "l"), ...onPlate(a.slug) }}></i>
+                      </span>
+                      <span className="plate-num">{a.number} / 15</span>
+                      <span className="plate-name">{a.name}</span>
+                      <span className="plate-tag">{a.tagline}</span>
+                      <button type="button" className="plate-open" data-peek={i} tabIndex={-1}>
+                        View profile
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <button className="plate-pause" type="button" data-state="playing" hidden>
+                Pause the motion
+              </button>
+            </div>
           </div>
         </section>
 
