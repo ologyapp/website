@@ -35,7 +35,9 @@ ok("neither strip carries a backdrop blur, which stops Safari sampling it", !/ba
 ok("the wheel moves on every 5.5 seconds with a slower crossfade", /const DRIFT = 5500;/.test(enhance) && /setHero\(index \+ 1, 1, true\)/.test(enhance) && /\.drift \.example\.visible\{transition:opacity 1\.2s/.test(css));
 ok("it holds for the pointer, the keyboard, a dialog, off screen and a hidden tab", /!playing \|\| hovered \|\| !onScreen \|\| doc\.hidden \|\| !!spec\.querySelector\(":focus-visible:not\(\.car-pause\)"\) \|\| chooser\.open \|\| read\.open \|\| menu\.open/.test(enhance) && /pointerType !== "mouse"\) return;/.test(enhance) && /visibilitychange/.test(enhance) && /new IntersectionObserver\(\(\[e\]\) => \{\s*onScreen = e\.isIntersecting;/.test(enhance));
 ok("a step of its own is not announced to a screen reader", /if \(!auto\) status\.textContent/.test(enhance));
-ok("a pause button, hidden until the script runs, names what it will do", /className="car-pause" type="button" aria-label="Pause the archetypes" data-state="playing" hidden/.test(home) && /toggle\.hidden = false;/.test(enhance) && /"Pause the archetypes" : "Play the archetypes"/.test(enhance));
+// OLG-572 (Christina, Dec 22). The visible button is gone. The stop stays for the keyboard and for screen readers, out of
+// sight until focus reaches it, and now holds the turning bodies too.
+ok("a pause, hidden until the script runs and out of sight until focus, names what it will do", /className="car-pause" type="button" data-state="playing" hidden>\s*Pause the motion\s*<\/button>/.test(home) && /toggle\.hidden = false;/.test(enhance) && /"Pause the motion" : "Play the motion"/.test(enhance) && /\.car-pause\{[^}]*opacity:0;pointer-events:none\}/.test(css) && css.includes(".car-pause:focus-visible{opacity:1;pointer-events:auto}"));
 ok("reduced motion starts it paused", /let playing = !reduce\.matches;/.test(enhance));
 ok("the timer is cleared when the page goes", /cleanups\.push\(\(\) => win\.clearTimeout\(tick\)\)/.test(enhance));
 

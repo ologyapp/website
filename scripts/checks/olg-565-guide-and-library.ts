@@ -54,7 +54,8 @@ const collide = own.filter((c) => new RegExp(`\\.${c.replace(/-/g, "\\-")}(?![\\
 ok("no class the guide or library uses on its own is already a site-wide rule", collide.length === 0, collide);
 // The guide borrowed .lead, .who and .byline from the home page and took on their widths and alignment. The pages may share
 // only this vocabulary with the rest of the site. Any other shared name needs a decision and a line here.
-const VOCAB = ["o2", "sub", "skip", "sr", "back", "wrap", "cols", "halves", "eyebrow", "ink", "qs", "x", "foot", "wide-copy", "phone-copy", "tagline"];
+// OLG-572. The field of stars is one piece, laid behind the home opening and the library opening alike.
+const VOCAB = ["o2", "sub", "skip", "sr", "back", "wrap", "cols", "halves", "eyebrow", "ink", "qs", "x", "foot", "wide-copy", "phone-copy", "tagline", "starfield"];
 const borrowed = [...new Set([...(guide + dir).matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)))].filter((c) => shared.has(c) && !VOCAB.includes(c));
 ok("the guide and library share only the site's layout vocabulary with other pages", borrowed.length === 0, borrowed);
 // The cover's ring drew a square because .ring is also a Tailwind utility. No class on the site may be one.
@@ -70,13 +71,15 @@ ok("no class on the site is also a Tailwind utility", at > 0 && tw.length === 0,
 // own (.top is the header) may not be written into the guide or library markup.
 const placed = [...siteWide.matchAll(/(?:^|[}\s])\.([a-z][\w-]*)\{[^}]*position:(?:absolute|fixed)/g)].map((m) => m[1]);
 const pageClasses = new Set([...(guide + dir).matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
-ok("the guide and library never borrow a class the site positions on its own", placed.length > 0 && placed.every((c) => !pageClasses.has(c)), placed.filter((c) => pageClasses.has(c)));
+// The field of stars is positioned on purpose, the same way on both pages, inside a section that holds it.
+const LAID = new Set(["starfield"]);
+ok("the guide and library never borrow a class the site positions on its own", placed.length > 0 && placed.every((c) => LAID.has(c) || !pageClasses.has(c)), placed.filter((c) => !LAID.has(c) && pageClasses.has(c)));
 
 // --paper-line was declared on .guide-page, which under .o2 never matched, so every light rule on the guide fell back to
 // ink or vanished. Every custom property the new pages read must be a site token, declared in the .o2 block, or set on
 // the element by the page itself.
 const tokens = new Set([...raw.slice(raw.indexOf(".o2{\n&{"), raw.indexOf("\n}", raw.indexOf(".o2{\n&{"))).matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
-const setByPage = new Set([...(guide + dir + read("components/v2/enhance.ts")).matchAll(/["'](--[\w-]+)["']/g)].map((m) => m[1]));
+const setByPage = new Set([...(guide + dir + read("components/v2/enhance.ts") + read("lib/animals.ts")).matchAll(/["'](--[\w-]+)["']/g)].map((m) => m[1]));
 const local = new Set([...pageCssRaw().matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
 const readVars = [...new Set([...pageCssRaw().matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]))];
 const loose = readVars.filter((v) => !tokens.has(v) && !setByPage.has(v) && !local.has(v));

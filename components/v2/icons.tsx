@@ -37,8 +37,6 @@ export const ARROW_DOWN = "M12 4v16m-6-6 6 6 6-6";
 export const ARROW_UP = "M12 20V4m-6 6 6-6 6 6";
 export const CHEVRON_RIGHT = "m9 5 7 7-7 7";
 export const CHEVRON_LEFT = "M15 5 8 12l7 7";
-export const PAUSE = "M9 6.5v11m6-11v11";
-export const PLAY = "M8.5 6.2v11.6l9.2-5.8z";
 export const ENLARGE = "M4 9V4h5m6 0h5v5M9 20H4v-5m16 0v5h-5";
 export const OPEN = "M6 18 18 6M6 6h12v12";
 
@@ -92,18 +90,6 @@ export function JournalIcon() {
 export const CLOSE = "M6 6l12 12M18 6 6 18";
 export const PLUS = "M12 5v14M5 12h14";
 export const EXPAND = "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5";
-
-/** The four dots beside Browse archetypes. */
-export function BrowseIcon() {
-  return (
-    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="6.75" cy="6.75" r="2.75" />
-      <circle cx="17.25" cy="6.75" r="2.75" />
-      <circle cx="6.75" cy="17.25" r="2.75" />
-      <circle cx="17.25" cy="17.25" r="2.75" />
-    </svg>
-  );
-}
 
 /** The Ology Intelligence mark, as the app draws it (beta-web components/OiButton). The wordmark's O with its orbit stroke, and an I. */
 export function OiMark({ height = 21 }: { height?: number }) {
