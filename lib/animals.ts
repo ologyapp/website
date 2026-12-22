@@ -26,7 +26,7 @@ export const ANIMALS: Record<string, Animal> = {
 };
 
 /** The mask and the size of one animal, as style for the element that draws it. */
-export const animalArt = (slug: string, size: "s" | "l" = "s") => {
+export const animalArt = (slug: string) => {
   const a = ANIMALS[slug];
-  return { "--art": `url(/v2/animals/${slug}-${size}.webp)`, "--bw": a.w, "--bh": a.h } as React.CSSProperties;
+  return { "--art": `url(/v2/animals/${slug}-l.webp)`, "--bw": a.w, "--bh": a.h } as React.CSSProperties;
 };

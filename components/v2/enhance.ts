@@ -167,13 +167,14 @@ export function enhance(doc: Document): () => void {
   cleanups.push(() => dialogs.forEach((d) => d.open && d.close()));
 
   // ---------- the library. Each card opens that archetype's profile.
-  const openers = all("[data-read]");
+  // OLG-575. The plate on the library's opening opens the same profile as its card.
+  const openers = all("[data-read], [data-peek]");
   if (openers.length) {
     const read = $<HTMLDialogElement>("#profile")!;
     const readings = all("[data-reading]");
     openers.forEach((b) =>
       on(b, "click", () => {
-        const k = Number(b.dataset.read);
+        const k = Number(b.dataset.read ?? b.dataset.peek);
         const now = readings[k];
         read.style.setProperty("--acc", now.dataset.color ?? "#7fa8d4");
         read.setAttribute("aria-label", `${now.dataset.name} profile`);
@@ -181,6 +182,48 @@ export function enhance(doc: Document): () => void {
         show(read);
       }),
     );
+  }
+
+  // OLG-575. The plate moves through the fifteen in the stylesheet. A hold never freezes it half way through a change. It
+  // waits for the plate's beat, which turns over each time an archetype has settled, and holds from there. The pointer on
+  // the plate asks for a hold, and so does the stop, which is out of sight until the keyboard reaches it.
+  const plate = $(".plate");
+  const plateStop = $<HTMLButtonElement>(".plate-pause");
+  if (plate && plateStop && !win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let stopped = false;
+    let over = false;
+    const settled = () => {
+      const beat = plate.getAnimations?.().find((a) => (a as CSSAnimation).animationName === "o2-plate-beat");
+      const at = beat?.effect?.getComputedTiming().progress;
+      return typeof at !== "number" || at < 0.68;
+    };
+    const hold = () => {
+      if (!stopped && !over) plate.classList.remove("held");
+      else if (settled()) plate.classList.add("held");
+    };
+    plateStop.hidden = false;
+    on(plateStop, "click", () => {
+      stopped = !stopped;
+      plateStop.textContent = stopped ? "Play the motion" : "Pause the motion";
+      plateStop.dataset.state = stopped ? "paused" : "playing";
+      hold();
+    });
+    on(plate, "pointerenter", () => {
+      over = true;
+      hold();
+    });
+    on(plate, "pointerleave", () => {
+      over = false;
+      hold();
+    });
+    on(plate, "animationiteration", (e) => {
+      if (e.target === plate) hold();
+    });
+    if ("IntersectionObserver" in win) {
+      const seen = new IntersectionObserver(([e]) => plate.classList.toggle("resting", !e.isIntersecting));
+      seen.observe(plate);
+      cleanups.push(() => seen.disconnect());
+    }
   }
 
   // ---------- the guide. The 2020 chart's three views, and the source numbers.

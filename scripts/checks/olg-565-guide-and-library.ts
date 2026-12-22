@@ -116,7 +116,8 @@ ok("no gradient in the new pages is drawn in a colour outside the palette", [...
 
 // ---------- the site's specifications. One margin, screens that fill, the type ladder.
 const sizes = [...pageCss.matchAll(/font(?:-size)?:([^;}]+)/g)].map((m) => m[1]).filter((v) => /\d(\.\d+)?px/.test(v.split("/")[0]) && !/var\(--fs-/.test(v));
-ok("every text size in the new pages comes from the site's type ladder", sizes.length === 0, sizes);
+// OLG-575. The plate on the library's opening sizes its three lines by its own width, as the wheel does on home.
+ok("every text size in the new pages comes from the site's type ladder, but for the plate's three lines", sizes.filter((v) => !/cqi/.test(v)).length === 0 && sizes.length === 3, sizes);
 ok("every band of the guide fills a screen and centres its content", pageCss.includes(".band{min-height:var(--screen);display:grid;align-content:center;padding:var(--sec) 0"));
 ok("the guide uses the site's two templates, 352 | 752 and half | half", (guide.match(/cols split/g) ?? []).length === 3 && (guide.match(/halves split/g) ?? []).length === 3 && !/grid-template-columns:minmax\(min\(324px/.test(pageCss));
 ok("every heading in the new pages is Recoleta and every line of text Satoshi", !/font-family:(?!var\(--display\)|Satoshi)/.test(pageCss) && !/Inter|Fraunces|Georgia|serif\b(?!,)/.test(pageCss.replace(/Satoshi,sans-serif|var\(--display\)/g, "")));
