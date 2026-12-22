@@ -77,6 +77,8 @@ ok("all six of the plate's keyframes stand there", ["o2-plate", "o2-plate-glow",
 const nested = [...css.slice(css.indexOf(".o2{\n&{")).matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
 ok("no keyframes rule anywhere is written inside the page scope", css.indexOf(".o2{\n&{") > 0 && nested.length === 0, nested);
 
+ok("the soft focus of a tall animal is not cut along the window's top and foot", css.includes(".plate-wipe{position:absolute;inset:-6cqi 0;display:grid;place-items:center;"));
+
 // ---------- the cards, with less blank (Christina, Dec 22)
 // 0.7 of a hundredth of the card's inner width for each of her pixels. Her widest animal is 107.5, so none passes 76
 // percent of the width, at any size of card. At 1440 the inner width is 314.6, which makes it 2.2 times her first size.

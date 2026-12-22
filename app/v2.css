@@ -620,8 +620,9 @@ a.down-link[href^="/"]:hover svg{transform:translateX(3px)}
  filter:drop-shadow(0 0 4.7cqi color-mix(in srgb,var(--acc) 38%,transparent))}
 /* The soft edge that draws a drawing in and clears it. One picture four windows wide. The window shows its clear middle
    at rest, its right end before the drawing comes and its left end after it has gone, so the edge that clears one
-   archetype is the edge that draws the next. */
-.plate-wipe{position:absolute;inset:0;display:grid;place-items:center;
+   archetype is the edge that draws the next. It stands taller than the window, so the soft focus of a tall animal is
+   not cut along the window's top and foot. */
+.plate-wipe{position:absolute;inset:-6cqi 0;display:grid;place-items:center;
  -webkit-mask:linear-gradient(100deg,transparent 0,transparent 27%,#000000 35.5%,#000000 64.5%,transparent 73%,transparent 100%) 50% 0/400% 100% no-repeat;mask:linear-gradient(100deg,transparent 0,transparent 27%,#000000 35.5%,#000000 64.5%,transparent 73%,transparent 100%) 50% 0/400% 100% no-repeat;
  animation:o2-plate-wipe 82.5s linear infinite;animation-delay:var(--d)}
 .plate-beast{display:block;width:calc(var(--pw) * var(--ps) * 1cqi);height:calc(var(--ph) * var(--ps) * 1cqi);background:var(--acc);
